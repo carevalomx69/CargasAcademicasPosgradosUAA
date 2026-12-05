@@ -1,0 +1,55 @@
+# Cargas Académicas de Posgrado: prototipo (Fase 1, piloto)
+
+Prototipo navegable para digitalizar la captura, la aprobación multinivel y la consulta de la carga académica semestral de posgrado, que hoy se hace con hojas de cálculo (formato DO-PL-FO-04) y oficios.
+
+Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.1).
+
+## Ejecutarlo con Docker
+
+```bash
+docker compose up --build -d
+```
+
+Abre http://localhost:8080. Para detenerlo: `docker compose down`.
+
+Sin Compose:
+
+```bash
+docker build -t cargas-academicas-prototipo .
+docker run -d --rm -p 8080:80 cargas-academicas-prototipo
+```
+
+Sin Docker basta con abrir `app/index.html` en un navegador.
+
+## Cómo probarlo
+
+Usa el selector **Ver como** de la parte superior para entrar con cualquiera de los roles de ejemplo:
+
+| Rol | Qué puede hacer |
+| :--- | :--- |
+| Coordinador de Academia | Captura la carga eligiendo programas del repositorio, la envía al flujo y la aprueba tras los profesores. Sube programas. |
+| Profesor | Da visto bueno a su materia. |
+| Jefe de Departamento | Aprueba que su profesor imparta la materia asignada. |
+| Secretario de Investigación, Decano | Aprueban por centro académico. |
+| DAP | Visto bueno final, alertas de inactividad y umbrales (48 y 72 h hábiles). |
+| Control Escolar | Consulta las cargas aprobadas y exporta CSV o el formato en PDF. |
+| Control Interno | Bitácora inmutable y tiempos de respuesta por etapa. |
+
+La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que falta definir.
+
+## Limitaciones del prototipo
+
+- Es una sola página HTML con JavaScript, sin servidor ni base de datos. Los datos se guardan en el `localStorage` de cada navegador y se pueden restablecer desde **Supuestos y preguntas**.
+- No hay autenticación: el selector de rol sustituye el inicio de sesión.
+- El correo, la carga de archivos, el PDF y las descargas están simulados.
+- Los usuarios y las claves de materia son ficticios. Las cuatro materias del primer semestre de la MITC toman encabezado, objetivo y unidades de los programas de ejemplo; el resto del contenido es ilustrativo.
+
+## Estructura
+
+```
+app/index.html       prototipo completo
+docs/SRS.md          especificación de requerimientos (v1.1)
+Dockerfile           imagen nginx que sirve app/
+nginx.conf           configuración del servidor
+docker-compose.yml   arranque local en el puerto 8080
+```

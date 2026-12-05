@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cargas Académicas Posgrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: herramienta interna institucional, sobria, densa y clara
+   IDEA el expediente con hoja de turno: cada instancia estampa su sello al aprobar
+   PICTURE la hoja de turno de 7 sellos: etapa actual, quién firmó y quién tiene la carga ahora
+   COLOUR blanco, azul oxford #0b1f4b en la banda, azul de tinta para sellos, magenta para "le toca a usted"
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT banda azul con usuario y menú; contenido en paneles a dos columnas; en teléfono todo apilado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#13203d,#e6ebf5);--mut:light-dark(#566381,#a3afc9);--line:light-dark(#d8deea,#243560);--panel:light-dark(#f4f6fb,#0d1a3a);--navy:#0b1f4b;--acc:light-dark(#1d3f8f,#9db8ff);--mag:light-dark(#c90f55,#ff5c96);--warn:light-dark(#8f4700,#ffb760);--tint:light-dark(#e6ecfa,#16285a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;text-wrap:balance}
+h2{font-size:21px;font-weight:700;margin:0 0 12px}
+h3{font-size:17px;font-weight:700;margin:18px 0 8px}
+a{color:var(--acc)}
+.top{background:var(--navy);color:#fff;padding:14px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+.brand b{font:800 20px "Red Hat Display",sans-serif}
+.brand small{display:block;color:#b9c6e6;font-size:13px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who label{font-size:13px;color:#b9c6e6}
+.who select{background:#13295e;color:#fff;border-color:#3a5291;width:auto;max-width:100%}
+.bell{color:#fff;text-decoration:none;border:1px solid #3a5291;border-radius:8px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.bell i{font-style:normal;background:#ff3d82;color:#fff;border-radius:99px;padding:0 8px;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;margin:12px auto 0;max-width:1240px}
+nav a{color:#d6def3;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;white-space:nowrap;font-weight:600;font-size:15px;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.sub{color:var(--mut);margin:6px 0 0}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:20px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.btn{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn.mag{background:var(--mag);border-color:var(--mag);color:light-dark(#fff,#1a0710)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-bottom:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+tr.go{cursor:pointer}
+tr.go:hover td{background:var(--tint)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--tint);color:var(--acc)}
+.pill.e0{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.pill.e6{background:var(--acc);color:var(--bg)}
+.sla{font-size:13px;white-space:nowrap;font-weight:600;color:var(--mut)}
+.sla.rec{color:var(--warn)}
+.sla.esc{color:var(--mag)}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:12px 0 10px}
+.mini span{height:6px;border-radius:3px;background:var(--line)}
+.mini .d{background:var(--acc)}
+.mini .c{background:var(--mag)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-bottom:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:block;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--acc)}
+.card .k{font-size:13px;color:var(--mut);font-weight:600}
+.card h3{margin:4px 0 2px}
+.slip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:20px 0 24px;background:var(--bg)}
+.st{padding:18px 10px 14px;text-align:center;border-left:1px dashed var(--line)}
+.st:first-child{border-left:0}
+.seal{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font:800 15px "Red Hat Display",sans-serif;border:2px dashed var(--line);color:var(--mut)}
+.st.d .seal{border:4px double var(--acc);color:var(--acc);transform:rotate(-9deg);font-size:22px}
+.st.c{background:color-mix(in srgb,var(--mag) 8%,transparent)}
+.st.c .seal{border:3px solid var(--mag);color:var(--mag);animation:pulse 2.2s infinite}
+.st b{display:block;font-size:14px;line-height:1.25}
+.st small{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:4px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--mag) 18%,transparent)}}
+@media(prefers-reduced-motion:reduce){.st.c .seal{animation:none}}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{padding:8px 0 12px 18px;border-left:2px solid var(--line);position:relative}
+.tl li::before{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tl li.rej::before{background:var(--mag)}
+.tl li.sys::before{background:var(--warn)}
+.m{font-size:13px;color:var(--mut)}
+.err{border:1px solid var(--mag);color:var(--mag);background:color-mix(in srgb,var(--mag) 7%,transparent);border-radius:8px;padding:10px 14px;margin:10px 0}
+.err ul{margin:4px 0 0;padding-left:20px}
+.info{border:1px solid var(--line);background:var(--tint);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:20px}
+.kpi{border-top:3px solid var(--acc);padding-top:10px}
+.kpi.hot{border-color:var(--mag)}
+.kpi b{display:block;font:800 clamp(28px,4vw,38px) "Red Hat Display",sans-serif;line-height:1}
+.kpi span{font-size:13px;color:var(--mut)}
+.bars .r{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 9em;gap:10px;align-items:center;padding:6px 0}
+.bars .t{background:var(--line);border-radius:3px;height:14px}
+.bars .b{height:14px;background:var(--acc);border-radius:3px}
+.bars .b.hot{background:var(--mag)}
+.mrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:center}
+pre{overflow-x:auto;font-size:13px;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:8px}
+#modal{position:fixed;inset:0;background:rgba(5,12,30,.55);display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto;z-index:20}
+#modal.on{display:flex}
+.sheet{background:var(--bg);color:var(--ink);border-radius:12px;max-width:820px;width:100%;padding:20px;position:relative}
+.doc{border:1px solid var(--line);padding:clamp(16px,4vw,40px);background:light-dark(#fff,#0d1a3a);margin:12px 0}
+.doc h2{font-size:24px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:8px;display:none;z-index:30;max-width:calc(100% - 32px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.rbox{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.rbox .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:8px;margin-bottom:8px}
+.rbox .g.w{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr)}
+.rbox label.s{font-size:13px;color:var(--mut);display:block;margin-bottom:2px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.chk input{width:22px;min-height:22px}
+.wbox{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:15px}
+.wbox ul{margin:4px 0 0;padding-left:20px}
+.ph th{border:1px solid var(--line);background:var(--panel);color:var(--ink);width:22%;font-size:14px}
+.ph td{border:1px solid var(--line);font-size:14px}
+.fmt th{font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);vertical-align:bottom}
+.fmt td{border:1px solid var(--line);font-size:13px}
+@media(max-width:720px){.rbox .g.w{grid-template-columns:minmax(0,1fr)}}
+ul.plain{padding-left:20px}
+ul.plain li{margin-bottom:8px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.slip{grid-template-columns:minmax(0,1fr)}.st{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;text-align:left;border-left:0;border-top:1px dashed var(--line);padding:10px 12px;align-items:center}.st:first-child{border-top:0}.seal{width:44px;height:44px;margin:0;grid-row:span 3;font-size:13px}.st.d .seal{font-size:18px}.bars .r{grid-template-columns:minmax(0,1fr) 8em}.bars .t{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.stack td:empty{display:none}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .fp{grid-column:1}.mrow .btn{grid-row:1/3;grid-column:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2 · datos de ejemplo</small></div>
+    <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"><p>Cargando…</p></main>
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const H=3600e3;
+const EST=['Borrador','En Revisión - Profesores','En Revisión - Coord. Academia','En Revisión - Jefes Depto','En Revisión - Sec. Investigación','En Revisión - Decano','En Revisión - DAP','Aprobada'];
+const ESC=['Borrador','Profesores','Coord. Academia','Jefes Depto','Sec. Investigación','Decano','DAP','Aprobada'];
+const OK=7;
+const ROL={JEFE:'Jefe de Departamento',ACAD:'Coordinador de Academia (posgrado)',PROF:'Profesor',SEC:'Secretario de Investigación',DEC:'Decano',DAP:'DAP',CE:'Control Escolar',CI:'Control Interno',SYS:'Sistema'};
+const CEN={CCB:'Centro de Ciencias Básicas',CCI:'Centro de Ciencias de la Ingeniería'};
+const DEP={SI:{n:'Sistemas de Información',c:'CCB'},SE:{n:'Sistemas Electrónicos',c:'CCB'},CC:{n:'Ciencias de la Computación',c:'CCB'},IQ:{n:'Ingeniería Química',c:'CCI'}};
+const PROG={MITC:{n:'Maestría en Informática y Tecnologías Computacionales',d:'SI',y:2024},MCC:{n:'Maestría en Ciencias de la Computación',d:'CC',y:2022},MIQ:{n:'Maestría en Ingeniería Química',d:'IQ',y:2021}};
+const PER={AD26:'Agosto–diciembre 2026',EJ27:'Enero–junio 2027',AD27:'Agosto–diciembre 2027'};
+const SEMN=['','Primero','Segundo','Tercero','Cuarto'];
+const FUNC=['Grupal (curricular)','Dirección de tesis / seminario','Vinculada con trabajos de grado (optativa)'];
+const USERS=[['j1','Dra. Mónica Salazar Ortega','JEFE','SI'],['j2','Dr. Raúl Esparza Medina','JEFE','SE'],['j3','Dra. Carmen Olvera Ruiz','JEFE','CC'],['j4','Dr. Óscar Villalobos Peña','JEFE','IQ'],
+['a1','Dr. Felipe Andrade Luna','ACAD','SI',null,{p:'MITC'}],['a2','Dra. Irma Castañeda Gil','ACAD','CC',null,{p:'MCC'}],['a3','Dr. Héctor Lozano Rivas','ACAD','IQ',null,{p:'MIQ'}],
+['p1','Dr. Ramiro Estrada León','PROF','SI',null,{cat:'PTC · NAB · SNII II'}],['p2','Dra. Elena Sáenz Ortiz','PROF','SI',null,{cat:'PTC · NAB · SNII I'}],['p3','Dr. Hugo Navarro Gil','PROF','SI',null,{cat:'PTC · NAB · SNII I'}],['p4','Mtra. Patricia Lozano Vera','PROF','SI',null,{cat:'PTP'}],
+['p5','Dr. Martín Ochoa Salas','PROF','SE',null,{cat:'PTC · NAB · SNII I'}],['p6','Dra. Sofía Cárdenas Lugo','PROF','SE',null,{cat:'PTC · NAB'}],
+['p7','Dr. Iván Robles Mora','PROF','CC',null,{cat:'PTC · NAB · SNII II'}],['p8','Dra. Andrea Pineda Cruz','PROF','CC',null,{cat:'PTC · NAB · SNII I'}],['p9','Dr. Julio Bastida Rey','PROF','CC',null,{cat:'PTC · NAB'}],
+['p10','Dra. Mariana Treviño Paz','PROF','IQ',null,{cat:'PTC · NAB · SNII I'}],['p11','Mtra. Claudia Rangel Soto','PROF','IQ',null,{cat:'PTP'}],['p12','Dr. Tomás Ibarra Cruz','PROF','IQ',null,{cat:'PTC · NAB'}],['p13','Dra. Lucía Ponce Arias','PROF','IQ',null,{cat:'PTC · NAB · SNII I'}],
+['x1','Dra. Ana Lucía Ferrer Gómez','PROF',null,null,{cat:'Externo',ext:'Universidad de Salamanca · Salamanca, España'}],
+['s1','Dr. Ernesto Galván Ibarra','SEC',null,'CCB'],['s2','Dra. Rocío Medina Lara','SEC',null,'CCI'],['d1','Dr. Alfonso Ibarra Coss','DEC',null,'CCB'],['d2','Dra. Gabriela Solís Arce','DEC',null,'CCI'],
+['dap1','Lic. Verónica Aguirre Tapia','DAP'],['ce1','Ing. Raúl Montoya Díaz','CE'],['ci1','C.P. Silvia Herrera Luna','CI']]
+.map(([id,n,r,d,c,x])=>({id,n,r,d,c:c||(d?DEP[d].c:null),...(x||{})}));
+const U4=a=>a.map(x=>[x,20]);
+const MAT=[
+{k:'MITC-101',n:'Fundamentos de Ciencia de Datos y Analítica',p:'MITC',s:1,d:'SI',area:'Ingeniería de Software e Industrial',eje:'Básico',mod:'Mixta',f:'18 de enero al 11 de febrero de 2027',obj:'Al finalizar la materia, el estudiantado desarrollará las competencias (valores, conocimientos y habilidades) sobre las bases conceptuales y prácticas de la Ciencia de Datos y Analítica, mediante el análisis de sus aplicaciones, métodos, metodologías, arquitecturas y herramientas de TIC.',u:[['Introducción a la ciencia de datos y analítica',15],['Revisión de problemas y aplicaciones de ciencia de datos y analítica',5],['Clasificación de métodos para ciencia de datos y analítica',20],['Metodologías para proyectos de ciencia de datos y analítica (clásicas y emergentes)',20],['Arquitecturas y herramientas TIC para ciencia de datos y analítica',20]],real:1},
+{k:'MITC-102',n:'Métodos y Tecnologías de Ciencia de Datos y Analítica I',p:'MITC',s:1,d:'SI',area:'Sistemas de Información',eje:'Disciplinar',mod:'Presencial',f:'15 de febrero al 11 de marzo de 2027',obj:'Al finalizar la materia, el estudiantado desarrollará las competencias sobre los principales métodos y tecnologías usadas en proyectos de Ciencia de Datos y Analítica con Python y R, con la finalidad de apoyar la toma de decisiones en organizaciones.',u:[['Introducción a Python',24],['Manejo de datos en Python',24],['Bibliotecas de Python para el análisis y visualización de datos',24],['Introducción a R',24]],real:1},
+{k:'MITC-103',n:'Métodos y Tecnologías de Ciencia de Datos y Analítica II',p:'MITC',s:1,d:'SE',area:'Sistemas de Información',eje:'Disciplinar',mod:'Mixta',f:'16 de marzo al 8 de abril de 2027',obj:'Al finalizar la materia, el estudiantado desarrollará las competencias sobre los principales métodos y tecnologías usadas en proyectos de Ciencia de Datos y Analítica de tipo exploratorio-descriptivo, con la finalidad de apoyar la toma de decisiones en organizaciones.',u:[['Implementación de la ciencia de datos',20],['Ecosistema y ciclo de vida de datos',20],['Análisis exploratorio de datos',30],['Fuentes de origen de datos seguros',30]],real:1},
+{k:'MITC-104',n:'Metodología de Proyectos de Ciencia de Datos y Analítica',p:'MITC',s:1,d:'SI',area:'Sistemas de Información',eje:'Disciplinar',mod:'Presencial',f:'3 al 27 de mayo de 2027',obj:'Al finalizar la materia, el estudiantado desarrollará las competencias para elaborar una propuesta formal de proyecto de titulación (trabajo práctico o tesis), mediante la aplicación del proceso de investigación y de herramientas informáticas y de gestión del conocimiento.',u:[['Terminología y conceptos fundamentales de investigación aplicada',35],['Fundamentos para la elaboración de una propuesta de tesis o caso práctico',10],['Revisión de temas candidatos del NAB del posgrado',5],['Elaboración de propuesta formal de trabajo práctico o tesis',60]],real:1},
+{k:'MITC-201',n:'Aprendizaje Automático',p:'MITC',s:2,d:'CC',u:U4(['Aprendizaje supervisado','Aprendizaje no supervisado','Evaluación de modelos','Despliegue de modelos'])},
+{k:'MITC-202',n:'Ingeniería de Datos',p:'MITC',s:2,d:'SI',u:U4(['Modelado de datos','Procesos ETL/ELT','Almacenes y lagos de datos','Gobierno de datos'])},
+{k:'MITC-203',n:'Visualización y Comunicación de Datos',p:'MITC',s:2,d:'SI',u:U4(['Percepción visual','Diseño de tableros','Narrativa con datos','Herramientas de visualización'])},
+{k:'MITC-204',n:'Seminario de Investigación I',p:'MITC',s:2,d:'SI',tipo:'Seminario',u:U4(['Protocolo de tesis','Estado del arte','Diseño metodológico','Coloquio'])},
+{k:'MCC-101',n:'Análisis de Algoritmos',p:'MCC',s:1,d:'CC',u:U4(['Complejidad asintótica','Divide y vencerás','Programación dinámica','NP-completitud'])},
+{k:'MCC-102',n:'Matemáticas Discretas Avanzadas',p:'MCC',s:1,d:'CC',u:U4(['Lógica y demostración','Combinatoria','Teoría de grafos','Estructuras algebraicas'])},
+{k:'MCC-103',n:'Sistemas Inteligentes',p:'MCC',s:1,d:'CC',u:U4(['Búsqueda heurística','Representación del conocimiento','Razonamiento probabilístico','Agentes inteligentes'])},
+{k:'MCC-104',n:'Seminario de Investigación I',p:'MCC',s:1,d:'CC',tipo:'Seminario',u:U4(['Protocolo de tesis','Estado del arte','Diseño metodológico','Coloquio'])},
+{k:'MCC-201',n:'Aprendizaje Profundo',p:'MCC',s:2,d:'CC',u:U4(['Redes neuronales','Redes convolucionales','Modelos secuenciales','Transformers'])},
+{k:'MCC-202',n:'Cómputo Paralelo',p:'MCC',s:2,d:'SE',u:U4(['Arquitecturas paralelas','Memoria compartida','Paso de mensajes','Cómputo en GPU'])},
+{k:'MCC-203',n:'Procesamiento de Lenguaje Natural',p:'MCC',s:2,d:'CC',u:U4(['Fundamentos lingüísticos','Representaciones vectoriales','Modelos de lenguaje','Aplicaciones'])},
+{k:'MCC-204',n:'Seminario de Investigación II',p:'MCC',s:2,d:'CC',tipo:'Seminario',u:U4(['Avance de tesis','Diseño experimental','Redacción científica','Coloquio'])},
+{k:'MIQ-101',n:'Termodinámica Avanzada',p:'MIQ',s:1,d:'IQ',u:U4(['Potenciales termodinámicos','Equilibrio de fases','Modelos de actividad','Ecuaciones de estado'])},
+{k:'MIQ-102',n:'Fenómenos de Transporte',p:'MIQ',s:1,d:'IQ',u:U4(['Transporte de momento','Transferencia de calor','Transferencia de masa','Analogías'])},
+{k:'MIQ-103',n:'Cinética y Diseño de Reactores',p:'MIQ',s:1,d:'IQ',u:U4(['Cinética química','Reactores ideales','Tiempos de residencia','Reactores no isotérmicos'])},
+{k:'MIQ-104',n:'Seminario de Investigación I',p:'MIQ',s:1,d:'IQ',tipo:'Seminario',u:U4(['Protocolo de tesis','Estado del arte','Diseño metodológico','Coloquio'])},
+{k:'MIQ-201',n:'Ingeniería de Procesos Sustentables',p:'MIQ',s:2,d:'IQ',u:U4(['Análisis de ciclo de vida','Integración energética','Química verde','Indicadores'])},
+{k:'MIQ-202',n:'Catálisis Heterogénea',p:'MIQ',s:2,d:'IQ',u:U4(['Adsorción','Mecanismos superficiales','Caracterización','Desactivación'])},
+{k:'MIQ-203',n:'Matemáticas Aplicadas',p:'MIQ',s:2,d:'IQ',u:U4(['Álgebra lineal aplicada','Ecuaciones diferenciales parciales','Métodos de perturbación','Modelado'])},
+{k:'MIQ-204',n:'Seminario de Investigación II',p:'MIQ',s:2,d:'IQ',tipo:'Seminario',u:U4(['Avance de tesis','Diseño experimental','Redacción científica','Coloquio'])}
+].map(m=>({area:DEP[m.d].n,eje:'Disciplinar',mod:'Presencial',tipo:'Curricular',f:'',obj:`Al finalizar la materia, el estudiantado desarrollará las competencias (conocimientos, habilidades y valores) de ${m.n.toLowerCase()} aplicadas a problemas de investigación del programa.`,...m}));
+/* Repositorio: un programa = una materia + un ciclo + un profesor */
+const PRGS0=[['MITC-201','AD26','p7'],['MITC-202','AD26','p1'],['MITC-203','AD26','p4'],['MITC-204','AD26','p2'],
+['MITC-101','EJ27','p1'],['MITC-102','EJ27','p2'],['MITC-103','EJ27','p5'],['MITC-104','EJ27','p3'],
+['MCC-101','EJ27','p7'],['MCC-102','EJ27','p8'],['MCC-103','EJ27','x1'],['MCC-104','EJ27','p7'],
+['MCC-201','EJ27','p8'],['MCC-202','EJ27','p6'],['MCC-203','EJ27','p9'],['MCC-204','EJ27','p7'],
+['MIQ-101','EJ27','p10'],['MIQ-102','EJ27','p11'],['MIQ-103','EJ27','p12'],['MIQ-104','EJ27','p13'],
+['MIQ-201','EJ27','p11'],['MIQ-202','EJ27','p12'],['MIQ-204','EJ27','p13'],
+['MITC-201','AD27','p7'],['MITC-202','AD27','p1'],['MITC-203','AD27','p4'],['MITC-204','AD27','p2']]
+.map(([k,per,prof])=>({k,per,prof,act:per==='AD26'?'Junio de 2026':'Noviembre de 2026'}));
+const PRGS=()=>S.prgs;
+const U=id=>USERS.find(u=>u.id===id)||{id:'sys',n:'Sistema (proceso automático)',r:'SYS'};
+const M=k=>MAT.find(m=>m.k===k);
+const prgOf=(k,per,prof)=>PRGS().find(x=>x.k===k&&x.per===per&&x.prof===prof);
+const isPTC=id=>(U(id).cat||'').startsWith('PTC');
+const ipOf=id=>id==='sys'?'127.0.0.1':'10.20.'+(USERS.findIndex(u=>u.id===id)+11)+'.'+(30+id.length*17);
+const isWd=t=>{const d=new Date(t).getDay();return d!==0&&d!==6};
+const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n-t)/H;t=n}return h};
+const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
+const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const KEY='cargas-proto-v3';
+let S=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const now=()=>Date.now()+S.off*H;
+const byId=id=>S.cargas.find(c=>c.id===id);
+
+/* ---------- lógica de negocio ---------- */
+function log(c,uid,accion,ei,eo,com,t){S.audit.push({id:++S.seq,carga:c?c.id:null,folio:c?c.folio:'',usuario_id:uid,rol:U(uid).r,accion,ei,eo,estado_anterior:ei==null?'':EST[ei],estado_nuevo:eo==null?'':EST[eo],comentarios:com||'',fecha_hora_utc:new Date(t).toISOString(),ip_origen:ipOf(uid),t})}
+function notify(ids,asunto,cuerpo,c,t){[...new Set(ids)].forEach(p=>S.notifs.push({id:++S.seq,para:p,asunto,cuerpo,carga:c?c.id:null,t,leida:false}))}
+const profsOf=c=>[...new Set(c.mat.map(m=>m.p).filter(Boolean))];
+const deptsOf=c=>[...new Set(c.mat.map(m=>m.d).filter(Boolean))];
+const jefeOf=d=>USERS.find(u=>u.r==='JEFE'&&u.d===d);
+const cenOf=c=>DEP[PROG[c.p].d].c;
+const coordOf=p=>USERS.find(u=>u.r==='ACAD'&&u.p===p);
+const deptRow=(k,p)=>(p&&U(p).d)||M(k).d;
+function resp(c){switch(c.e){case 0:return[coordOf(c.p).id];case 1:return profsOf(c).filter(p=>!c.vbp[p]);case 2:return USERS.filter(u=>u.r==='ACAD'&&u.p===c.p).map(u=>u.id);
+ case 3:return deptsOf(c).filter(d=>!c.vbj[d]).map(d=>jefeOf(d).id);case 4:return USERS.filter(u=>u.r==='SEC'&&u.c===cenOf(c)).map(u=>u.id);case 5:return USERS.filter(u=>u.r==='DEC'&&u.c===cenOf(c)).map(u=>u.id);case 6:return USERS.filter(u=>u.r==='DAP').map(u=>u.id);default:return[]}}
+const canAct=(u,c)=>c.e>=1&&c.e<OK&&resp(c).includes(u.id);
+const canEdit=(u,c)=>c.e===0&&u.r==='ACAD'&&u.p===c.p;
+function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'ACAD':return c.p===u.p;case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
+function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(send&&!x.gen.trim())e.push('Indique la generación.');
+ if(send&&!x.mat.length)e.push('La propuesta debe tener al menos una materia asignada (RF-03).');
+ x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`)});
+ const ks=x.mat.map(m=>m.k).filter(Boolean);if(new Set(ks).size!==ks.length)e.push('Hay materias repetidas.');
+ if(send&&x.mat.length!==4&&!x.just.trim())e.push('RN-01: la carga estándar es de 4 materias. Capture la justificación de la excepción.');return e}
+function avisos(x){const w=[];const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.length)return w;
+ const pct=Math.round(rows.filter(m=>isPTC(m.p)).length/rows.length*100);if(pct<60)w.push(`Solo ${pct} % de los cursos los imparten PTC; el formato pide al menos 60 %.`);
+ rows.filter(m=>!prgOf(m.k,x.per,m.p)).forEach(m=>w.push(`${m.k}: no hay programa de ${U(m.p).n} para ${PER[x.per]} en el repositorio.`));
+ rows.filter(m=>U(m.p).cat==='Externo').forEach(m=>w.push(`${U(m.p).n} es profesor externo: DAP debe verificar el convenio y la carta de aceptación.`));
+ rows.filter(m=>m.d&&m.d!==M(m.k).d).forEach(m=>w.push(`${m.k} es interdepartamental: la materia es de ${DEP[M(m.k).d].n} según el plan y la aprueba el jefe de ${DEP[m.d].n}, departamento del profesor.`));return w}
+function crear(x,uid,t){const c={id:'c'+(++S.seq),folio:`CA-${x.per}-${x.p}-S${x.sem}`,per:x.per,p:x.p,d:PROG[x.p].d,sem:x.sem,gen:x.gen,mat:x.mat.map(m=>({...m})),just:x.just||'',e:0,vbp:{},vbj:{},ts:t,sla:{},cr:t};
+ if(S.cargas.some(o=>o.folio===c.folio))c.folio+='-'+(S.cargas.filter(o=>o.folio.startsWith(c.folio)).length+1);S.cargas.push(c);log(c,uid,'Creación de propuesta',null,0,'',t);return c}
+function enviar(c,uid,t){if(!canEdit(U(uid),c))return['Solo el Coordinador del posgrado puede enviar la carga.'];const err=validar(c,true);if(err.length)return err;
+ c.e=1;c.vbp={};c.vbj={};c.ts=t;c.sla={};log(c,uid,'Envío a flujo de aprobación',0,1,'',t);
+ notify(profsOf(c),`Carga ${c.folio}: revise su asignación`,`Se le asignó en la carga ${c.folio} (${PROG[c.p].n}, ${PER[c.per]}). Ingrese para otorgar el visto bueno a su materia.`,c,t);return[]}
+function aprobar(c,uid,com,t){if(!canAct(U(uid),c))return['No le corresponde actuar en el estado actual (RN-02).'];const ei=c.e;
+ if(ei===1){c.vbp[uid]=t;if(resp(c).length){log(c,uid,'Visto bueno de profesor',1,1,com,t);return[]}}
+ if(ei===3){deptsOf(c).filter(d=>jefeOf(d).id===uid).forEach(d=>c.vbj[d]={u:uid,t});if(resp(c).length){log(c,uid,'Visto bueno de jefe de departamento',3,3,com,t);return[]}}
+ c.e=ei+1;c.ts=t;c.sla={};log(c,uid,ei===6?'Visto bueno final (DAP)':ei===1?'Visto bueno de profesor (último)':ei===3?'Visto bueno de jefe de departamento (último)':'Aprobación',ei,c.e,com,t);
+ if(c.e===OK){c.ap=t;notify([...USERS.filter(u=>u.r==='CE').map(u=>u.id),coordOf(c.p).id],`Carga ${c.folio} aprobada`,`La carga ${c.folio} alcanzó el estado Aprobada y está disponible para Control Escolar.`,c,t)}
+ else notify(resp(c),`Carga ${c.folio}: requiere su revisión`,`La carga ${c.folio} pasó a ${EST[c.e]}. Usted es responsable en turno.`,c,t);return[]}
+function rechazar(c,uid,mot,tg,t){if(!canAct(U(uid),c))return['No le corresponde actuar en el estado actual (RN-02).'];if(!mot.trim())return['El motivo del rechazo es obligatorio (RN-04).'];if(!(tg>=0&&tg<c.e))return['El estado destino debe ser anterior al actual (RN-04).'];
+ const ei=c.e;c.e=tg;c.ts=t;c.sla={};if(tg<=1)c.vbp={};if(tg<=3)c.vbj={};log(c,uid,'Rechazo y devolución',ei,tg,mot,t);
+ notify(resp(c),`Carga ${c.folio} devuelta a ${EST[tg]}`,`${U(uid).n} (${ROL[U(uid).r]}) devolvió la carga. Motivo: ${mot}`,c,t);return[]}
+function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const h=bh(c.ts,t);c.sla=c.sla||{};
+ if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
+ if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
+function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
+function seed(){S={v:3,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72},cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
+ const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
+ const mk=(per,p,sem,gen,rows,n,just,h)=>crear({per,p,sem,gen,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
+ const A=mk('AD26','MITC',2,'2026-2028',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],11,'',900);
+ flow(A,[['e','a1',890],['a','p7',884],['a','p1',880],['a','p4',876],['a','p2',870],['a','a1',860],['a','j1',850],['a','j3',845],['a','s1',830],['a','d1',815],['a','dap1',800,'Programas verificados en repositorio.']]);
+ const B=mk('EJ27','MITC',1,'2027-2029',[['MITC-101','p1'],['MITC-102','p2'],['MITC-103','p5'],['MITC-104','p3']],9,'',220);
+ flow(B,[['e','a1',210],['a','p1',205],['a','p2',200],['a','p5',196,'De acuerdo con el periodo del 16 de marzo al 8 de abril.'],['a','p3',190],['a','a1',170,'Carga revisada por la academia.'],['a','j1',150],['a','j2',120,'Visto bueno para MITC-103 (Sistemas Electrónicos).'],['a','s1',90,'Pertinente con las LGAC del posgrado.'],['a','d1',10]]);
+ const C=mk('EJ27','MCC',1,'2027-2029',[['MCC-101','p7'],['MCC-102','p8'],['MCC-103','x1'],['MCC-104','p7']],8,'',40);
+ flow(C,[['e','a2',24],['a','p8',12,'Sin observaciones.']]);
+ const I=mk('EJ27','MCC',2,'2026-2028',[['MCC-201','p8'],['MCC-202','p6'],['MCC-203','p9'],['MCC-204','p7']],7,'',130);
+ flow(I,[['e','a2',120],['a','p8',115],['a','p6',112],['a','p9',110],['a','p7',105],['a','a2',56],['a','j3',52]]);
+ const Hh=mk('EJ27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','p11'],['MIQ-103','p12'],['MIQ-104','p13']],6,'',200);
+ flow(Hh,[['e','a3',190],['a','p10',185],['a','p11',182],['a','p12',180],['a','p13',176],['a','a3',160],['a','j4',140],['a','s2',96,'Sin observaciones.']]);
+ const E=mk('EJ27','MIQ',2,'2026-2028',[['MIQ-201','p11'],['MIQ-202','p12'],['MIQ-203','p10'],['MIQ-204','p13']],6,'',160);
+ flow(E,[['e','a3',150],['a','p11',145],['a','p12',142],['a','p10',140],['a','p13',138],['a','a3',120],['a','j4',110],['a','s2',90],['a','d2',70],['r','dap1',30,'Falta el programa de MIQ-203 Matemáticas Aplicadas para Enero–junio 2027. Anexarlo al repositorio y reenviar.',0]]);
+ const F2=mk('AD27','MITC',2,'2027-2029',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],9,'',60);
+ flow(F2,[['e','a1',50],['a','p7',40],['a','p1',35],['a','p4',30],['a','p2',20]]);
+ mk('AD27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','']],6,'',3);
+ sla();save()}
+
+/* ---------- vistas ---------- */
+const F={};
+let D=null;
+const pill=c=>`<span class="pill e${c.e===OK?6:c.e}">${esc(EST[c.e])}</span>`;
+const mini=c=>`<div class="mini" aria-hidden="true">${ESC.map((x,i)=>`<span class="${i<c.e||c.e===OK?'d':i===c.e?'c':''}"></span>`).join('')}</div>`;
+function slaTag(c){if(c.e<1||c.e>=OK)return'';const h=bh(c.ts,now());const k=h>=S.cfg.esc?'esc':h>=S.cfg.rec?'rec':'';return`<span class="sla ${k}">${Math.floor(h)} h háb.${k==='esc'?' · escalada':k==='rec'?' · recordatorio':''}</span>`}
+const respTxt=c=>c.e===OK?'Concluida':resp(c).map(i=>U(i).n).join(', ')||'—';
+const progLbl=c=>`${PROG[c.p].n} · ${SEMN[c.sem]} semestre`;
+const card=c=>`<a class="card" href="#carga-${esc(c.id)}"><div class="k">${esc(c.folio)}</div><h3>${esc(progLbl(c))}</h3><div class="m">${esc(PER[c.per])} · Generación ${esc(c.gen)}</div>${mini(c)}<div class="row" style="justify-content:space-between">${pill(c)}${slaTag(c)}</div></a>`;
+function table(list){if(!list.length)return'<p class="m">No hay cargas que coincidan.</p>';return`<table class="stack"><thead><tr><th>Folio</th><th>Posgrado y semestre</th><th>Ciclo</th><th>Estado</th><th>Responsable actual</th><th class="num">Tiempo en estado</th></tr></thead><tbody>${list.map(c=>`<tr class="go" data-act="open" data-id="${esc(c.id)}"><td class="nw"><a href="#carga-${esc(c.id)}">${esc(c.folio)}</a></td><td>${esc(progLbl(c))}</td><td class="nw">${esc(PER[c.per])}</td><td>${pill(c)}</td><td>${esc(respTxt(c))}</td><td class="num">${slaTag(c)||'<span class="m">—</span>'}</td></tr>`).join('')}</tbody></table>`}
+const sel=(id,opts,v,f,cls)=>`<select id="${id}"${f?` data-f="${f}"`:''}${cls?` class="${cls}"`:''}>${opts.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const warnBox=w=>w.length?`<div class="wbox"><b>Alertas para revisión</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+const userDesc=u=>u.r==='ACAD'?`Academia de ${PROG[u.p].n}`:u.d?`Depto. de ${DEP[u.d].n}`:u.c?CEN[u.c]:u.ext||'';
+
+function vBandeja(u){const vis=S.cargas.filter(c=>visible(u,c));const mine=vis.filter(c=>canAct(u,c)||canEdit(u,c));const rest=vis.filter(c=>!mine.includes(c));
+ let h=`<div class="head"><div><h1>Bandeja de ${esc(u.n)}</h1><p class="sub">${esc(ROL[u.r])} · ${esc(userDesc(u))}</p></div>${u.r==='ACAD'?'<a class="btn pri" href="#nueva">Nueva propuesta de carga</a>':''}</div>`;
+ h+=`<h2>Pendientes de su acción (${mine.length})</h2>`+(mine.length?`<div class="cards">${mine.map(card).join('')}</div>`:'<p class="info">No tiene cargas pendientes de acción.</p>');
+ if(u.r==='DAP')h+=slaPanel();
+ h+=`<h2>Seguimiento</h2>`+table(rest);return h}
+function slaPanel(){const act=S.cargas.filter(c=>c.e>=1&&c.e<OK).map(c=>[c,bh(c.ts,now())]).filter(([,h])=>h>=S.cfg.rec).sort((a,b)=>b[1]-a[1]);
+ return`<div class="panel"><h2>Alertas de inactividad (RF-07)</h2>${act.length?`<table class="stack"><thead><tr><th>Folio</th><th>Etapa</th><th>Responsable</th><th class="num">Sin acción</th></tr></thead><tbody>${act.map(([c])=>`<tr class="go" data-act="open" data-id="${esc(c.id)}"><td class="nw">${esc(c.folio)}</td><td>${esc(ESC[c.e])}</td><td>${esc(respTxt(c))}</td><td class="num">${slaTag(c)}</td></tr>`).join('')}</tbody></table>`:'<p class="m">Ninguna carga supera el umbral de recordatorio.</p>'}
+ <div class="filters" style="margin-top:14px"><div><label class="f" for="cfg-rec">Recordatorio tras (h hábiles)</label><input id="cfg-rec" type="number" min="1" value="${S.cfg.rec}"></div><div><label class="f" for="cfg-esc">Escalar al DAP tras (h hábiles)</label><input id="cfg-esc" type="number" min="1" value="${S.cfg.esc}"></div></div>
+ <div class="row"><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button><span class="m">${S.off?`Reloj simulado adelantado ${S.off} h.`:'Reloj en tiempo real.'} Horas hábiles: lunes a viernes.</span></div></div>`}
+function vCargas(u){const vis=S.cargas.filter(c=>visible(u,c));
+ const q=(F.q||'').toLowerCase();const list=vis.filter(c=>(!F.per||c.per===F.per)&&(!F.p||c.p===F.p)&&(F.e==null||F.e===''||c.e===+F.e)&&(!q||(c.folio+progLbl(c)+respTxt(c)).toLowerCase().includes(q))).sort((a,b)=>a.e-b.e||a.folio.localeCompare(b.folio));
+ return`<div class="head"><div><h1>Cargas académicas</h1><p class="sub">${vis.length} cargas visibles para su rol (RNF-02).</p></div>${u.r==='ACAD'?'<a class="btn pri" href="#nueva">Nueva propuesta</a>':''}</div>
+ <div class="filters">${sel('fl-per',[['','Todos los ciclos'],...Object.entries(PER)],F.per||'','per')}${sel('fl-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.p||'','p')}${sel('fl-e',[['','Todos los estados'],...EST.map((e,i)=>[i,e])],F.e??'','e')}<input id="fl-q" data-f="q" placeholder="Buscar folio, posgrado o responsable" value="${esc(F.q||'')}"></div>${table(list)}`}
+function vDetalle(u,id){const c=byId(id);if(!c||!visible(u,c))return`<h1>Sin acceso</h1><p class="info">Su rol no tiene acceso a esta carga (RNF-02). Cambie de usuario en “Ver como”.</p>`;
+ const sl=seals(c);const np=profsOf(c).length,nd=deptsOf(c).length;
+ const slip=ESC.map((n,i)=>{const done=i<c.e||(i===OK&&c.e===OK),cur=i===c.e&&c.e<OK;let small='';
+  if(done&&sl[i])small=i===1?`${np} vistos buenos · ${fmtD(sl[i].t)}`:i===3?`${nd} ${nd>1?'jefes':'jefe'} · ${fmtD(sl[i].t)}`:i===OK?fmtD(sl[i].t):`${esc(U(sl[i].u).n)} · ${fmtD(sl[i].t)}`;
+  else if(cur)small=(i===1?`${Object.keys(c.vbp).length} de ${np} vistos buenos<br>`:i===3?`${Object.keys(c.vbj).length} de ${nd} departamentos<br>`:'')+esc(respTxt(c))+(i>0?'<br>'+slaTag(c):'');
+  return`<div class="st ${done?'d':cur?'c':''}"><div class="seal">${done?'✓':i+1}</div><b>${esc(n)}</b><small>${small}</small></div>`}).join('');
+ const rows=c.mat.map(m=>{const mm=M(m.k),pr=m.k&&m.p?prgOf(m.k,c.per,m.p):null,pu=U(m.p);return`<tr><td>${mm?`<b>${esc(mm.n)}</b><div class="m">${esc(mm.k)} · ${esc(mm.tipo)}${mm.f?' · '+esc(mm.f):''}</div>`:'Sin materia'}</td><td>${m.p?`${esc(pu.n)}<div class="m">${esc(pu.cat||'')}${pu.ext?' · '+esc(pu.ext):''}</div>`:'<span class="sla esc">Sin asignar</span>'}</td><td>${m.d?esc(DEP[m.d].n):'—'}</td><td class="nw">${esc(m.id)}${m.tut?' · tutoral':''}<div class="m">${esc(FUNC[m.fn])}</div></td><td class="num">${esc(m.n)}</td><td>${pr?`<button class="btn sm" data-act="prog" data-id="${esc(pr.k+'|'+pr.per+'|'+pr.prof)}">Ver programa</button>`:m.k&&m.p?'<span class="sla esc">Falta programa</span>':'—'}</td><td class="nw">${c.e===0?'<span class="m">—</span>':c.e>=2||c.vbp[m.p]?'✓ '+(c.vbp[m.p]?esc(fmtD(c.vbp[m.p])):''):'<span class="m">Pendiente</span>'}</td></tr>`}).join('');
+ const jefes=deptsOf(c).map(d=>{const v=c.vbj[d];return`<li><b>${esc(DEP[d].n)}</b>: ${esc(jefeOf(d).n)} · ${v?'✓ '+esc(fmtD(v.t)):c.e===3?'pendiente':c.e>3?'✓':'<span class="m">en espera</span>'}</li>`}).join('');
+ let act='';
+ if(canEdit(u,c))act=`<h2>Acciones</h2><p class="m">La propuesta está en Borrador y usted puede editarla.</p><div id="acterr"></div><div class="row"><a class="btn" href="#editar-${esc(c.id)}">Editar</a><button class="btn pri" data-act="enviar" data-id="${esc(c.id)}">Enviar a flujo de aprobación</button></div>`;
+ else if(canAct(u,c)){const lbl=c.e===1?'Otorgar visto bueno a mi materia':c.e===3?'Visto bueno de mi departamento':c.e===6?'Visto bueno final':'Aprobar';
+  act=`<h2>Su revisión</h2><div id="acterr"></div><label class="f" for="obs">Observaciones (opcional)</label><textarea id="obs"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-act="aprobar" data-id="${esc(c.id)}">${lbl}</button></div>
+  <h3>Rechazar y devolver</h3><label class="f" for="dest">Devolver a</label>${sel('dest',EST.slice(0,c.e).map((e,i)=>[i,e]).reverse(),0)}<label class="f" for="mot">Motivo del rechazo (obligatorio)</label><textarea id="mot"></textarea><div class="row" style="margin-top:10px"><button class="btn mag" data-act="rechazar" data-id="${esc(c.id)}">Rechazar y devolver</button></div>`}
+ else if(c.e===OK)act=`<h2>Carga aprobada</h2><p>El contenido está bloqueado y ningún rol puede modificarlo (RN-03). Aprobada el ${esc(fmt(c.ap))}.</p>`;
+ else act=`<h2>Consulta</h2><p>Responsable en turno: <b>${esc(respTxt(c))}</b>.</p><p class="m">Su rol tiene acceso de solo lectura en esta etapa.</p>`;
+ const ev=S.audit.filter(a=>a.carga===c.id).sort((a,b)=>b.t-a.t);
+ return`<p class="m"><a href="#cargas">Cargas</a> / ${esc(c.folio)}</p><div class="head"><div><h1>${esc(progLbl(c))}</h1><p class="sub">${esc(c.folio)} · ${esc(PER[c.per])} · Generación ${esc(c.gen)} · Coordinador: ${esc(coordOf(c.p).n)} · ${esc(CEN[cenOf(c)])}</p></div>${pill(c)}</div>
+ <div class="slip" role="list" aria-label="Hoja de turno">${slip}</div>
+ <div class="panel"><h2>Materias de la carga (${c.mat.length})</h2><div class="scroll"><table class="stack"><thead><tr><th>Materia</th><th>Profesor</th><th>Departamento</th><th>Idioma y función</th><th class="num">Alumnos</th><th>Programa</th><th>Visto bueno</th></tr></thead><tbody>${rows}</tbody></table></div>
+ ${c.just?`<h3>Justificación de excepción (RN-01)</h3><p>${esc(c.just)}</p>`:c.mat.length!==4?'<p class="sla rec">Excepción a RN-01 sin justificación.</p>':''}${warnBox(avisos(c))}</div>
+ <div class="grid"><div><div class="panel"><h2>Jefes de departamento que aprueban</h2><ul class="plain">${jefes||'<li class="m">Sin materias.</li>'}</ul><p class="m">Uno por cada departamento al que pertenecen los profesores; cada jefe aprueba que su profesor imparta la materia asignada.</p></div>
+ <div class="panel"><h2>Bitácora de la carga</h2><ul class="tl">${ev.map(a=>`<li class="${a.eo!=null&&a.ei!=null&&a.eo<a.ei?'rej':a.usuario_id==='sys'?'sys':''}"><b>${esc(a.accion)}</b>${a.ei!=null&&a.eo!==a.ei?` <span class="m">${esc(ESC[a.ei]??'')} → ${esc(ESC[a.eo])}</span>`:''}<div class="m">${esc(U(a.usuario_id).n)} · ${esc(ROL[a.rol])} · ${esc(fmt(a.t))}</div>${a.comentarios?`<div>${esc(a.comentarios)}</div>`:''}</li>`).join('')}</ul></div></div>
+ <div class="panel">${act}</div></div>`}
+function vForm(u,id){if(u.r!=='ACAD')return`<h1>Sin acceso</h1><p class="info">Solo el Coordinador del posgrado captura la carga (RF-01).</p>`;
+ const h=location.hash;if(!D||D.src!==h){if(id){const c=byId(id);if(!c||!canEdit(u,c))return`<h1>No editable</h1><p class="info">La carga no está en Borrador o no pertenece a su posgrado.</p>`;D={src:h,id,per:c.per,p:c.p,sem:c.sem,gen:c.gen,mat:c.mat.map(m=>({...m})),just:c.just,errs:[]}}else{D={src:h,id:null,per:'AD27',p:u.p,sem:1,gen:'',mat:[],just:'',errs:[]};fillSem()}}
+ const sems=[...new Set(MAT.filter(m=>m.p===D.p).map(m=>m.s))];
+ const avail=PRGS().filter(x=>M(x.k).p===D.p&&x.per===D.per).sort((a,b)=>a.k.localeCompare(b.k));
+ const sinP=MAT.filter(m=>m.p===D.p&&!avail.some(x=>x.k===m.k));
+ const rsel=(m,i)=>`<select class="fr" id="fr-${i}"><option value="">Seleccione programa…</option>${[1,2,3,4].filter(s=>avail.some(x=>M(x.k).s===s)).map(s=>`<optgroup label="${SEMN[s]} semestre">${avail.filter(x=>M(x.k).s===s).map(x=>{const v=x.k+'|'+x.prof;return`<option value="${esc(v)}"${m.k===x.k&&m.p===x.prof?' selected':''}>${esc(x.k+' '+M(x.k).n+' · '+U(x.prof).n)}</option>`}).join('')}</optgroup>`).join('')}${sinP.length?`<optgroup label="Sin programa en el repositorio para este ciclo">${sinP.map(x=>`<option disabled>${esc(x.k+' '+x.n)}</option>`).join('')}</optgroup>`:''}</select>`;
+ const box=(m,i)=>{const pu=m.p?U(m.p):null;return`<div class="rbox mrow2"><div class="g w"><div style="grid-column:span 2"><label class="s" for="fr-${i}">Materia ${i+1}: programa del repositorio (materia · profesor)</label>${rsel(m,i)}</div><div><label class="s">Aprueba</label><div style="padding-top:8px">${m.d&&m.p?`Jefe de ${esc(DEP[m.d].n)}`:'<span class="m">Al elegir programa</span>'}</div></div></div>
+ <div class="g"><div><label class="s" for="fi-${i}">Idioma</label>${sel('fi-'+i,['Español','Inglés','Español e inglés'].map(x=>[x,x]),m.id,null,'fi')}</div><div><label class="s" for="ff-${i}">Función</label>${sel('ff-'+i,FUNC.map((x,j)=>[j,x]),m.fn,null,'ff')}</div><div><label class="s" for="fn-${i}">No. de alumnos</label><input class="fn" id="fn-${i}" type="number" min="0" value="${esc(m.n)}"></div><div><label class="s">&nbsp;</label><label class="chk"><input type="checkbox" class="ft" id="ft-${i}"${m.tut?' checked':''}> Materia tutoral</label></div></div>
+ <div class="row" style="justify-content:space-between"><span class="m">${pu?`${esc(pu.cat)}${pu.ext?' · '+esc(pu.ext):''}`:''}${m.k&&M(m.k).f?' · '+esc(M(m.k).f):''}${m.k&&m.d&&m.d!==M(m.k).d?' · interdepartamental':''}</span><button type="button" class="btn sm" data-act="delrow" data-id="${i}">Quitar materia</button></div></div>`};
+ return`<p class="m"><a href="#bandeja">Bandeja</a> / ${D.id?'Editar '+esc(byId(D.id).folio):'Nueva propuesta'}</p><div class="head"><div><h1>${D.id?'Editar propuesta de carga':'Nueva propuesta de carga'}</h1><p class="sub">Formato DO-PL-FO-04 · ${esc(PROG[D.p].n)} · se guarda en Borrador (RF-01)</p></div><a class="btn" href="#programas">Subir programa al repositorio</a></div>
+ <form id="form" class="panel" style="max-width:980px">${D.errs.length?`<div class="err"><b>Revise lo siguiente:</b><ul>${D.errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+ <div class="filters"><div><label class="f" for="f-prog">Nombre del posgrado</label>${sel('f-prog',[[D.p,PROG[D.p].n]],D.p)}</div><div><label class="f" for="f-per">Ciclo escolar</label>${sel('f-per',Object.entries(PER),D.per)}</div><div><label class="f" for="f-sem">Semestre</label>${sel('f-sem',sems.map(s=>[s,SEMN[s]]),D.sem)}</div><div><label class="f" for="f-gen">Generación</label><input id="f-gen" placeholder="p. ej. 2027-2029" value="${esc(D.gen)}"></div></div>
+ <h3>Materias (${D.mat.length} de 4 estándar)</h3><p class="m">El profesor viene del programa elegido; el jefe que aprueba es el del departamento del profesor.</p>${D.mat.map(box).join('')||'<p class="m">Sin materias.</p>'}
+ <div class="row"><button type="button" class="btn sm" data-act="addrow">Agregar materia</button><button type="button" class="btn sm" data-act="precarga">Precargar materias del semestre</button></div>
+ ${warnBox(avisos(D))}
+ <label class="f" for="f-just">Justificación de excepción a RN-01 ${D.mat.length!==4?'(obligatoria: la propuesta no tiene 4 materias)':'(solo si aplica)'}</label><textarea id="f-just">${esc(D.just)}</textarea>
+ <div class="row" style="margin-top:16px"><button type="button" class="btn" data-act="guardar">Guardar borrador</button><button type="button" class="btn pri" data-act="guardarEnviar">Guardar y enviar a flujo</button><a class="btn" href="${D.id?'#carga-'+esc(D.id):'#bandeja'}">Cancelar</a></div></form>`}
+function fillSem(){D.mat=MAT.filter(m=>m.p===D.p&&m.s===D.sem).map(m=>{const ps=PRGS().filter(x=>x.k===m.k&&x.per===D.per);const p=ps.length===1?ps[0].prof:'';return{k:p?m.k:'',p,d:p?deptRow(m.k,p):'',id:'Español',fn:m.tipo==='Seminario'?1:0,tut:false,n:''}})}
+function readForm(){D.per=$('#f-per').value;D.p=$('#f-prog').value;D.sem=+$('#f-sem').value;D.gen=$('#f-gen').value;D.just=$('#f-just').value;
+ D.mat=[...document.querySelectorAll('.mrow2')].map(r=>{const[k,p]=(r.querySelector('.fr').value||'|').split('|');return{k,p,d:k?deptRow(k,p):'',id:r.querySelector('.fi').value,fn:+r.querySelector('.ff').value,n:r.querySelector('.fn').value,tut:r.querySelector('.ft').checked}})}
+function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter(x=>{const m=M(x.k);return(!F.pp||m.p===F.pp)&&(!F.pc||x.per===F.pc)&&(!q||(m.k+m.n+U(x.prof).n).toLowerCase().includes(q))});
+ return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02).</p></div></div>${u.r==='ACAD'?upPanel(u):''}
+ <div class="filters">${sel('fp-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.pp||'','pp')}${sel('fp-c',[['','Todos los ciclos'],...Object.entries(PER)],F.pc||'','pc')}<input id="fp-q" data-f="pq" placeholder="Buscar materia o profesor" value="${esc(F.pq||'')}"></div>
+ <table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th class="num">Sem.</th><th>Ciclo</th><th>Profesor</th><th>Actualización</th><th></th></tr></thead><tbody>${list.map(x=>{const m=M(x.k);const id=esc(x.k+'|'+x.per+'|'+x.prof);return`<tr><td><b>${esc(m.n)}</b><div class="m">${esc(m.k)}</div></td><td>${esc(PROG[m.p].n)}</td><td class="num">${m.s}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td class="nw">${esc(x.act)}</td><td class="nw"><button class="btn sm" data-act="prog" data-id="${id}">Ver</button> <button class="btn sm" data-act="pdf" data-id="${id}">PDF</button></td></tr>`}).join('')}</tbody></table>
+ <p class="m">Las cuatro materias del primer semestre de la MITC toman su encabezado, objetivo y unidades de los programas de ejemplo que compartiste; el resto es ilustrativo.</p>`}
+function upPanel(u){const profs=USERS.filter(x=>x.r==='PROF');return`<div class="panel"><h2>Subir programa al repositorio</h2><p class="m">Simulado: en el sistema real aquí se adjunta el archivo Word o PDF del programa.</p><div class="filters"><div><label class="f" for="up-k">Materia</label>${sel('up-k',MAT.filter(m=>m.p===u.p).map(m=>[m.k,m.k+' '+m.n]),'')}</div><div><label class="f" for="up-per">Ciclo escolar</label>${sel('up-per',Object.entries(PER),'EJ27')}</div><div><label class="f" for="up-prof">Profesor que la imparte</label>${sel('up-prof',profs.map(x=>[x.id,x.n]),'')}</div></div><button class="btn pri" data-act="subir">Subir programa</button></div>`}
+function progDoc(key){const[k,per,prof]=key.split('|');const m=M(k),x=prgOf(k,per,prof);const tot=m.u.reduce((a,b)=>a+b[1],0);
+ const r=(a,b,c,d)=>`<tr><th>${a}</th><td${c==null?' colspan="3"':''}>${esc(b)}</td>${c!=null?`<th>${c}</th><td>${esc(d)}</td>`:''}</tr>`;
+ return`<div class="doc"><p class="m">Programa de materia o seminario de posgrado · modalidad presencial o mixta</p><h2>${esc(m.n)}</h2><div class="scroll"><table class="ph"><tbody>
+ ${r('Centro / Departamento',`${CEN[DEP[m.d].c]} / Departamento de ${DEP[m.d].n}`)}${r('Plan de estudios',PROG[m.p].n)}${r('Área académica',m.area)}
+ ${r('Año del plan',PROG[m.p].y,'Semestre',SEMN[m.s])}${r('Eje de formación',m.eje,'HT-HP-C','2-4-8')}${r('Periodo en que se imparte',PER[per],'Clave',m.k)}
+ ${r('Modalidad educativa',m.mod,'Tipo de materia',m.tipo)}${r('Idioma',`Español`,'Fecha de actualización',x?x.act:'—')}${r('Elaborado por (profesor)',U(prof).n)}</tbody></table></div>
+ <h3>Objetivo general</h3><p>${esc(m.obj)}</p><h3>Unidades temáticas</h3><table><tbody>${m.u.map((u,i)=>`<tr><td>${['I','II','III','IV','V','VI'][i]}. ${esc(u[0])}</td><td class="num">${u[1]} h</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${tot} h</b></td></tr></tbody></table>
+ ${m.f?`<p class="m">Periodo tentativo de impartición: ${esc(m.f)}.</p>`:''}${m.real?'':'<p class="m">Contenido ilustrativo para el prototipo.</p>'}</div>`}
+const aprob=()=>S.cargas.filter(c=>c.e===OK&&(!F.cp||c.per===F.cp)&&(!F.cd||c.p===F.cd));
+const profTxt=id=>{const u=U(id);return u.n+' · '+(u.ext?'Externo, '+u.ext:'Interno, '+u.cat)};
+function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;return['folio,nombre_del_posgrado,ciclo_escolar,semestre,generacion,materia,clave,idioma,centro_academico,departamento,funcion,profesor,tipo_profesor,materia_tutoral,no_alumnos,fecha_aprobacion',...aprob().flatMap(c=>c.mat.map(m=>[c.folio,PROG[c.p].n,PER[c.per],SEMN[c.sem],c.gen,M(m.k).n,m.k,m.id,CEN[DEP[m.d].c],DEP[m.d].n,FUNC[m.fn],U(m.p).n,U(m.p).ext?'Externo':'Interno ('+U(m.p).cat+')',m.tut?'SI':'NO',m.n,new Date(c.ap).toLocaleDateString('es-MX')].map(q).join(',')))].join('\n')}
+function vEscolar(u){if(!['CE','DAP','CI'].includes(u.r))return`<h1>Sin acceso</h1><p class="info">Vista exclusiva de Control Escolar y DAP (RF-06).</p>`;
+ const all=S.cargas.filter(c=>c.e===OK);const list=aprob();
+ return`<div class="head"><div><h1>Cargas aprobadas para Control Escolar</h1><p class="sub">Solo cargas en estado Aprobada (RF-06, RN-03), con las columnas del formato DO-PL-FO-04.</p></div><div class="row"><button class="btn pri" data-act="csv">Copiar CSV</button><button class="btn" data-act="pdfres">Formato PDF</button></div></div>
+ <div class="filters">${sel('fc-p',[['','Todos los ciclos'],...Object.entries(PER).filter(([k])=>all.some(c=>c.per===k))],F.cp||'','cp')}${sel('fc-d',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.cd||'','cd')}</div>
+ ${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>Folio</th><th>Ciclo</th><th>Posgrado</th><th>Materia</th><th>Departamento</th><th>Profesor</th><th>Tutoral</th><th class="num">Alumnos</th><th>Aprobada</th></tr></thead><tbody>${list.flatMap(c=>c.mat.map(m=>`<tr><td class="nw">${esc(c.folio)}</td><td class="nw">${esc(PER[c.per])}</td><td>${esc(progLbl(c))}</td><td>${esc(M(m.k).n)}</td><td>${esc(DEP[m.d].n)}</td><td>${esc(U(m.p).n)}</td><td>${m.tut?'Sí':'No'}</td><td class="num">${esc(m.n)}</td><td class="nw">${esc(fmtD(c.ap))}</td></tr>`)).join('')}</tbody></table></div>`:'<p class="info">No hay cargas aprobadas con estos filtros.</p>'}
+ <details style="margin-top:16px"><summary>Ver texto CSV</summary><pre>${esc(csv())}</pre></details><p class="m">En el prototipo la descarga de archivos está deshabilitada: el CSV se copia al portapapeles y el formato se muestra como vista previa. Cada exportación queda en la bitácora.</p>`}
+function fmtDoc(c){const s=seals(c);return`<div class="doc"><p class="m">DO-PL-FO-04 · Carga académica · vista previa generada ${esc(fmt(now()))}</p><table class="ph"><tbody><tr><th>Nombre del posgrado</th><td>${esc(PROG[c.p].n)}</td></tr><tr><th>Ciclo escolar</th><td>${esc(PER[c.per])}</td></tr><tr><th>Semestre</th><td>${esc(SEMN[c.sem])} · Generación ${esc(c.gen)}</td></tr></tbody></table>
+ <div class="scroll" style="margin-top:12px"><table class="fmt"><thead><tr><th>Nombre completo de la materia</th><th>Idioma</th><th>Centro académico</th><th>Departamento</th><th>Función</th><th>Profesor que imparte</th><th>Tutoral</th><th>No. alumnos</th></tr></thead><tbody>${c.mat.map(m=>`<tr><td>${esc(M(m.k).n.toUpperCase())}</td><td>${esc(m.id)}</td><td>${esc(CEN[DEP[m.d].c])}</td><td>${esc(DEP[m.d].n)}</td><td>${esc(FUNC[m.fn])}</td><td>${esc(profTxt(m.p))}</td><td>${m.tut?'SÍ':'NO'}</td><td class="num">${esc(m.n)}</td></tr>`).join('')}</tbody></table></div>
+ <h3>Firmas electrónicas</h3><ul class="plain"><li>Coordinador de academia: ${s[2]?esc(U(s[2].u).n+' · '+fmtD(s[2].t)):'—'}</li>${Object.entries(c.vbj).map(([d,v])=>`<li>Jefe del Depto. de ${esc(DEP[d].n)}: ${esc(U(v.u).n)} · ${esc(fmtD(v.t))}</li>`).join('')}${[4,5,6].map(i=>`<li>${ESC[i]}: ${s[i]?esc(U(s[i].u).n+' · '+fmtD(s[i].t)):'—'}</li>`).join('')}</ul></div>`}
+function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1><p class="info">Vista exclusiva de Control Interno y DAP.</p>`;
+ const dur={},enter={};for(let i=1;i<OK;i++)dur[i]=[];[...S.audit].sort((a,b)=>a.t-b.t).forEach(a=>{if(a.eo==null||a.eo===a.ei)return;const k=a.carga;enter[k]=enter[k]||{};if(a.ei>=1&&enter[k][a.ei]!=null)dur[a.ei].push(bh(enter[k][a.ei],a.t));enter[k][a.eo]=a.t});
+ const avg=Object.keys(dur).map(i=>[+i,dur[i].length?dur[i].reduce((x,y)=>x+y,0)/dur[i].length:0,dur[i].length]);const mx=Math.max(1,...avg.map(x=>x[1]));
+ const act=S.cargas.filter(c=>c.e>=1&&c.e<OK);const alert=act.filter(c=>bh(c.ts,now())>=S.cfg.rec).length;
+ const q=(F.aq||'').toLowerCase();const ev=S.audit.filter(a=>(!F.aa||a.accion===F.aa)&&(!q||(a.folio+a.usuario_id+U(a.usuario_id).n+a.accion+a.comentarios).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
+ return`<div class="head"><div><h1>Auditoría y tiempos de respuesta</h1><p class="sub">Bitácora inmutable: la aplicación no ofrece edición ni borrado (RNF-01).</p></div></div>
+ <div class="kpis"><div class="kpi"><b>${act.length}</b><span>cargas en flujo</span></div><div class="kpi"><b>${S.cargas.filter(c=>c.e===OK).length}</b><span>aprobadas</span></div><div class="kpi"><b>${S.audit.filter(a=>a.accion==='Rechazo y devolución').length}</b><span>rechazos registrados</span></div><div class="kpi hot"><b>${alert}</b><span>con alerta de inactividad</span></div></div>
+ <div class="panel"><h2>Tiempo promedio de respuesta por etapa (horas hábiles)</h2><div class="bars">${avg.map(([i,v,n])=>`<div class="r"><span>${esc(ESC[i])}</span><div class="t"><div class="b${v>=S.cfg.rec?' hot':''}" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${v.toFixed(1)} h · ${n} casos</span></div>`).join('')}</div><p class="m">Calculado con los cambios de estado de la bitácora. Umbral de recordatorio: ${S.cfg.rec} h.</p></div>
+ <div class="filters">${sel('fa-a',[['','Todas las acciones'],...[...new Set(S.audit.map(a=>a.accion))].sort().map(a=>[a,a])],F.aa||'','aa')}<input id="fa-q" data-f="aq" placeholder="Buscar folio, usuario o comentario" value="${esc(F.aq||'')}"></div>
+ <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td></tr>`).join('')}</tbody></table></div>`}
+function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
+ return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
+ <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
+ <li>El Coordinador del posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
+ <li>Cada profesor da visto bueno solo a su materia; la carga avanza cuando todos lo otorgan.</li>
+ <li>El Coordinador de Academia aprueba la carga de los profesores antes de los jefes de departamento.</li>
+ <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
+ <li>Un programa corresponde a un profesor y a un solo ciclo.</li>
+ <li>Horas hábiles: lunes a viernes.</li></ul></div>
+ <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
+ <li>El Coordinador que captura es el mismo Coordinador de Academia que aprueba después de los profesores; hay uno por posgrado.</li>
+ <li>El jefe que aprueba es el del departamento del profesor; para un profesor externo, el del departamento de la materia según el plan.</li>
+ <li>Los jefes aprueban en paralelo; si uno rechaza, se borran los vistos buenos de los jefes.</li>
+ <li>Secretario de Investigación y Decano actúan por centro académico; DAP es único.</li>
+ <li>La regla del 60 % PTC, la falta de programa y el convenio de externos generan alertas, no bloquean el envío.</li>
+ <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
+ <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
+ <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
+ <li>¿El Coordinador del posgrado y el Coordinador de Academia son la misma persona?</li>
+ <li>¿Las materias modulares con varios profesores entran al piloto?</li>
+ <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
+ <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li></ul>
+ <div class="row"><button class="btn mag" data-act="reset">Restablecer datos de ejemplo</button><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button></div></div></div>`}
+
+/* ---------- ruteo y eventos ---------- */
+const NAV=[['bandeja','Bandeja',r=>!['CE','CI'].includes(r)],['cargas','Cargas',r=>r!=='CE'],['programas','Programas',()=>1],['escolar','Control Escolar',r=>['CE','DAP'].includes(r)],['auditoria','Auditoría',r=>['CI','DAP'].includes(r)],['avisos','Avisos',()=>1],['supuestos','Supuestos y preguntas',()=>1]];
+const home=u=>u.r==='CE'?'escolar':u.r==='CI'?'auditoria':'bandeja';
+function render(){const u=U(S.cur);let h=location.hash.slice(1)||home(u);
+ const unread=S.notifs.filter(n=>n.para===u.id&&!n.leida).length;$('#bell').innerHTML=`Avisos${unread?` <i>${unread}</i>`:''}`;
+ const base=h.split('-')[0];$('#nav').innerHTML=NAV.filter(n=>n[2](u.r)).map(([k,l])=>`<a href="#${k}" class="${base===k||(k==='cargas'&&['carga','editar','nueva'].includes(base))?'on':''}">${l}</a>`).join('');
+ const id=h.includes('-')?h.slice(h.indexOf('-')+1):null;
+ const v={bandeja:()=>['CE','CI'].includes(u.r)?(u.r==='CE'?vEscolar(u):vAuditoria(u)):vBandeja(u),cargas:()=>vCargas(u),carga:()=>vDetalle(u,id),nueva:()=>vForm(u,null),editar:()=>vForm(u,id),programas:()=>vProgramas(u),escolar:()=>vEscolar(u),auditoria:()=>vAuditoria(u),avisos:()=>vAvisos(u),supuestos:vSupuestos}[base];
+ $('#app').innerHTML=v?v():vBandeja(u);
+ if(base==='avisos'&&unread){S.notifs.forEach(n=>{if(n.para===u.id)n.leida=true});save()}}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3200)}
+function modal(html){$('#sheet').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="close">Cerrar</button></div>${html}`;$('#modal').classList.add('on')}
+const close=()=>$('#modal').classList.remove('on');
+function done(err,msg){if(err.length){const b=$('#acterr');if(b)b.innerHTML=`<div class="err"><ul>${err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}sla();save();render();toast(msg)}
+function persist(send){readForm();const u=U(S.cur);D.errs=validar(D,send);if(D.errs.length){render();return}
+ const t=now();let c;if(D.id){c=byId(D.id);Object.assign(c,{per:D.per,p:D.p,d:PROG[D.p].d,sem:D.sem,gen:D.gen,mat:D.mat.map(m=>({...m})),just:D.just});log(c,u.id,'Edición de propuesta',0,0,'',t)}else c=crear(D,u.id,t);
+ if(send)enviar(c,u.id,t);D=null;sla();save();location.hash='carga-'+c.id;toast(send?`Propuesta ${c.folio} enviada a revisión de profesores.`:`Propuesta ${c.folio} guardada en Borrador.`)}
+const ACT={
+ open:id=>{location.hash='carga-'+id},
+ aprobar:id=>done(aprobar(byId(id),S.cur,$('#obs').value,now()),'Aprobación registrada en bitácora.'),
+ rechazar:id=>done(rechazar(byId(id),S.cur,$('#mot').value,+$('#dest').value,now()),'Carga devuelta. Se notificó al responsable.'),
+ enviar:id=>done(enviar(byId(id),S.cur,now()),'Propuesta enviada a revisión de profesores.'),
+ prog:k=>modal(progDoc(k)+`<button class="btn pri" data-act="pdf" data-id="${esc(k)}">Descargar PDF</button>`),
+ pdf:k=>{const[kk,per,prof]=k.split('|');log(null,S.cur,'Descarga de programa (PDF)',null,null,`${kk} · ${PER[per]} · ${U(prof).n}`,now());save();toast(`Descarga simulada de ${kk}; registrada en bitácora.`)},
+ close,
+ csv:()=>{const txt=csv();log(null,S.cur,'Exportación CSV',null,null,`${aprob().length} cargas aprobadas`,now());save();try{navigator.clipboard.writeText(txt).then(()=>toast('CSV copiado al portapapeles.'),()=>toast('No se pudo copiar; use “Ver texto CSV”.'))}catch(e){toast('No se pudo copiar; use “Ver texto CSV”.')}},
+ pdfres:()=>{log(null,S.cur,'Exportación PDF (formato)',null,null,`${aprob().length} cargas aprobadas`,now());save();modal(aprob().map(fmtDoc).join('')||'<p>Sin cargas.</p>')},
+ addrow:()=>{readForm();D.mat.push({k:'',p:'',d:'',id:'Español',fn:0,tut:false,n:''});render()},
+ delrow:i=>{readForm();D.mat.splice(+i,1);render()},
+ precarga:()=>{readForm();fillSem();render()},
+ guardar:()=>persist(false),guardarEnviar:()=>persist(true),
+ subir:()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value;if(prgOf(k,per,prof))return toast('Ese programa ya existe en el repositorio.');S.prgs.push({k,per,prof,act:new Date(now()).toLocaleDateString('es-MX',{month:'long',year:'numeric'})});log(null,S.cur,'Carga de programa al repositorio',null,null,`${k} · ${PER[per]} · ${U(prof).n}`,now());save();render();toast(`Programa ${k} agregado al repositorio.`)},
+ reset:()=>{seed();D=null;location.hash='';render();toast('Datos de ejemplo restablecidos.')},
+ reloj:()=>{S.off+=24;sla();save();render();toast('Reloj simulado adelantado 24 h. Se evaluaron los recordatorios.')}};
+document.addEventListener('click',e=>{if(e.target===$('#modal'))return close();const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='TR'&&e.target.closest('a,button'))return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.f&&t.tagName==='SELECT'){F[t.dataset.f]=t.value;render();return}
+ if(t.id==='f-prog'||t.id==='f-sem'){readForm();if(t.id==='f-prog')D.sem=MAT.find(m=>m.p===D.p).s;fillSem();render();return}
+ if(t.closest&&t.closest('#form')&&(t.classList.contains('fr')||t.id==='f-per')){readForm();render();return}
+ if(t.id==='cfg-rec'||t.id==='cfg-esc'){const v=Math.max(1,+t.value||1);S.cfg[t.id==='cfg-rec'?'rec':'esc']=v;sla();save();render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName==='INPUT'){F[t.dataset.f]=t.value;const p=t.selectionStart;render();const n=$('#'+t.id);if(n){n.focus();n.setSelectionRange(p,p)}}});
+$('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
+window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==3)seed();else{sla();save()}
+$('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)} · ${esc(u.r==='ACAD'?u.p:u.d||u.c||(u.ext?'Externo':''))}</option>`).join('')}</optgroup>`).join('');
+render();
+}
+</script>
+</body>
+</html>
