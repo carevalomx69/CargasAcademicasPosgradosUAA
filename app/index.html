@@ -126,8 +126,24 @@ pre{overflow-x:auto;font-size:13px;background:var(--panel);border:1px solid var(
 .fmt th{font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);vertical-align:bottom}
 .fmt td{border:1px solid var(--line);font-size:13px}
 @media(max-width:720px){.rbox .g.w{grid-template-columns:minmax(0,1fr)}}
+.panel.bad{border-color:var(--mag)}
+code{font-size:13px;overflow-wrap:anywhere}
+.gchs{display:flex;flex-wrap:wrap;gap:6px}
+.gch{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;line-height:1.25;background:var(--bg)}
+.gch small{display:block;color:var(--mut)}
+.gch.miss{border-color:var(--mag)}
+.gch.ok{border-color:var(--acc)}
+.gtab th,.gtab td{border:1px solid var(--line);padding:6px;vertical-align:top;min-width:9em}
+.gtab thead th{background:var(--panel);color:var(--ink)}
+.gtab tbody th{background:var(--panel);text-align:left;min-width:12em}
+.gtab small{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.gcell{display:block;border-radius:6px;padding:6px 8px;text-decoration:none;color:var(--ink);font-size:14px}
+.gcell.ok{background:var(--tint)}
+.gcell.fl{border:2px solid var(--mag)}
+.gcell.miss{border:1px dashed var(--mag)}
+.gcell.fut{border:1px dashed var(--line);color:var(--mut)}
 .av{border-top:1px solid var(--line);margin-bottom:16px}
-.avh,.avr{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.5fr) minmax(0,1.8fr) 4.5em 7.5em;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.avh,.avr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2.4fr) minmax(0,1.3fr) 7.5em;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
 .avh{font-size:13px;color:var(--mut);font-weight:600}
 .avr small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
 .avr .mini{margin:4px 0 6px}
@@ -143,7 +159,7 @@ pre{overflow-x:auto;font-size:13px;background:var(--panel);border:1px solid var(
 .st-ok{background:var(--acc);color:var(--bg)}
 .st-riesgo,.st-venc{background:var(--mag);color:light-dark(#fff,#1a0710)}
 .st-sin{background:transparent;border:1px solid var(--line);color:var(--mut)}
-@media(max-width:860px){.avh{display:none}.avr{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.avr>span:nth-child(2),.avr>span:nth-child(3){grid-column:1/-1}.avr>span:nth-child(4){display:none}}
+@media(max-width:860px){.avh{display:none}.avr{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.avr>span:nth-child(2),.avr>span:nth-child(3){grid-column:1/-1;grid-row:auto}.avr>span:nth-child(4){grid-row:1;grid-column:2}}
 ul.plain{padding-left:20px}
 ul.plain li{margin-bottom:8px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -155,7 +171,7 @@ ul.plain li{margin-bottom:8px}
 <body>
 <header class="top">
   <div class="brand">
-    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.2 · datos de ejemplo</small></div>
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.3 · datos de ejemplo</small></div>
     <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
   </div>
   <nav id="nav"></nav>
@@ -174,9 +190,23 @@ const OK=7;
 const ROL={JEFE:'Jefe de Departamento',POSG:'Coordinador de Posgrado',ACAD:'Coordinador de Academia',PROF:'Profesor',SEC:'Secretario de Investigación',DEC:'Decano',DAP:'DAP',CE:'Control Escolar',CI:'Control Interno',SYS:'Sistema'};
 const CEN={CCB:'Centro de Ciencias Básicas',CCI:'Centro de Ciencias de la Ingeniería'};
 const DEP={SI:{n:'Sistemas de Información',c:'CCB'},SE:{n:'Sistemas Electrónicos',c:'CCB'},CC:{n:'Ciencias de la Computación',c:'CCB'},IQ:{n:'Ingeniería Química',c:'CCI'}};
-const PROG={MITC:{n:'Maestría en Informática y Tecnologías Computacionales',d:'SI',y:2024},MCC:{n:'Maestría en Ciencias de la Computación',d:'CC',y:2022},MIQ:{n:'Maestría en Ingeniería Química',d:'IQ',y:2021}};
-const PER={AD26:'Agosto–diciembre 2026',EJ27:'Enero–junio 2027',AD27:'Agosto–diciembre 2027'};
-const SEMN=['','Primero','Segundo','Tercero','Cuarto'];
+const PROG={MITC:{n:'Maestría en Informática y Tecnologías Computacionales',d:'SI',y:2024,t:'M',g0:'EJ25',f:2},MCC:{n:'Maestría en Ciencias de la Computación',d:'CC',y:2022,t:'M',g0:'AD25',f:1},MIQ:{n:'Maestría en Ingeniería Química',d:'IQ',y:2021,t:'M',g0:'EJ25',f:1}};
+const nSem=P=>P.t==='D'?8:4;
+const gensOf=(P,upto)=>{const r=[];for(let a=cAbs(P.g0);a<=upto;a+=2*P.f)r.push(cId(a));return r};
+const semOf=(g,per)=>cAbs(per)-cAbs(g)+1;
+const expGens=(P,per)=>gensOf(P,cAbs(per)).filter(g=>{const n=semOf(g,per);return n>=1&&n<=nSem(P)});
+const genLbl=(P,g)=>`${cY(g)}-${cY(g)+(P.t==='D'?4:2)}`;
+const CIC=[['EJ25','2025-01-13'],['AD25','2025-08-04'],['EJ26','2026-01-12'],['AD26','2026-08-03'],['EJ27','2027-01-11'],['AD27','2027-08-02']];
+const cY=id=>2000+ +id.slice(2),cH=id=>id.startsWith('AD')?1:0,cAbs=id=>cY(id)*2+cH(id),cId=a=>(a%2?'AD':'EJ')+String(Math.floor(a/2)%100).padStart(2,'0');
+const perN=id=>(cH(id)?'Agosto–diciembre ':'Enero–junio ')+cY(id);
+const PER=Object.fromEntries(CIC.map(c=>[c[0],perN(c[0])]));
+const CINI=Object.fromEntries(CIC);
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const INH=new Set(['2026-01-01','2026-02-02','2026-03-16','2026-04-02','2026-04-03','2026-04-04','2026-04-25','2026-05-01','2026-05-10','2026-05-15','2026-05-23','2026-08-15','2026-09-16','2026-11-02','2026-11-16','2026-12-12','2026-12-16','2026-12-17','2026-12-18','2026-12-25',
+'2027-01-01','2027-02-01','2027-03-15','2027-03-25','2027-03-26','2027-03-27','2027-04-25','2027-05-01','2027-05-10','2027-05-15','2027-05-23','2027-08-15','2027-09-16','2027-11-02','2027-11-15','2027-12-12','2027-12-25']);
+const VAC=[['2026-04-20','2026-05-03'],['2026-07-06','2026-07-19'],['2026-12-21','2027-01-03'],['2027-04-19','2027-05-02'],['2027-07-05','2027-07-18'],['2027-12-20','2028-01-02']];
+VAC.forEach(([a,b])=>{const[y,m,d]=a.split('-').map(Number);const t=new Date(y,m-1,d);while(dk(t)<=b){INH.add(dk(t));t.setDate(t.getDate()+1)}});
+const SEMN=['','Primero','Segundo','Tercero','Cuarto','Quinto','Sexto','Séptimo','Octavo'];
 const FUNC=['Grupal (curricular)','Dirección de tesis / seminario','Vinculada con trabajos de grado (optativa)'];
 const USERS=[['j1','Dra. Mónica Salazar Ortega','JEFE','SI'],['j2','Dr. Raúl Esparza Medina','JEFE','SE'],['j3','Dra. Carmen Olvera Ruiz','JEFE','CC'],['j4','Dr. Óscar Villalobos Peña','JEFE','IQ'],
 ['c1','Dra. Beatriz Morales Peña','POSG','SI',null,{p:'MITC'}],['c2','Dr. Arturo Cervantes Díaz','POSG','CC',null,{p:'MCC'}],['c3','Dra. Paola Guerrero Silva','POSG','IQ',null,{p:'MIQ'}],
@@ -200,6 +230,14 @@ const MAT=[
 {k:'MITC-202',n:'Ingeniería de Datos',p:'MITC',s:2,d:'SI',u:U4(['Modelado de datos','Procesos ETL/ELT','Almacenes y lagos de datos','Gobierno de datos'])},
 {k:'MITC-203',n:'Visualización y Comunicación de Datos',p:'MITC',s:2,d:'SI',u:U4(['Percepción visual','Diseño de tableros','Narrativa con datos','Herramientas de visualización'])},
 {k:'MITC-204',n:'Seminario de Investigación I',p:'MITC',s:2,d:'SI',tipo:'Seminario',u:U4(['Protocolo de tesis','Estado del arte','Diseño metodológico','Coloquio'])},
+{k:'MITC-301',n:'Minería de Datos',p:'MITC',s:3,d:'CC',u:U4(['Preparación de datos','Clasificación','Agrupamiento','Reglas de asociación'])},
+{k:'MITC-302',n:'Big Data y Cómputo en la Nube',p:'MITC',s:3,d:'SI',u:U4(['Ecosistema Hadoop/Spark','Almacenamiento distribuido','Servicios en la nube','Arquitecturas de datos'])},
+{k:'MITC-303',n:'Inteligencia de Negocios',p:'MITC',s:3,d:'SI',tipo:'Optativa',u:U4(['Modelado dimensional','Indicadores','Tableros','Gobierno de BI'])},
+{k:'MITC-304',n:'Seminario de Investigación II',p:'MITC',s:3,d:'SI',tipo:'Seminario',u:U4(['Avance de trabajo práctico','Validación','Redacción','Coloquio'])},
+{k:'MITC-401',n:'Ética y Gobierno de Datos',p:'MITC',s:4,d:'SI',u:U4(['Privacidad','Marcos regulatorios','Sesgo algorítmico','Gobierno de datos'])},
+{k:'MITC-402',n:'Analítica de Texto',p:'MITC',s:4,d:'CC',tipo:'Optativa',u:U4(['Preprocesamiento','Representaciones','Clasificación de textos','Análisis de sentimiento'])},
+{k:'MITC-403',n:'Seminario de Investigación III',p:'MITC',s:4,d:'SI',tipo:'Seminario',u:U4(['Resultados','Discusión','Redacción final','Coloquio'])},
+{k:'MITC-404',n:'Trabajo Práctico de Titulación',p:'MITC',s:4,d:'SI',tipo:'Seminario',u:U4(['Integración','Entrega','Revisión','Defensa'])},
 {k:'MCC-101',n:'Análisis de Algoritmos',p:'MCC',s:1,d:'CC',u:U4(['Complejidad asintótica','Divide y vencerás','Programación dinámica','NP-completitud'])},
 {k:'MCC-102',n:'Matemáticas Discretas Avanzadas',p:'MCC',s:1,d:'CC',u:U4(['Lógica y demostración','Combinatoria','Teoría de grafos','Estructuras algebraicas'])},
 {k:'MCC-103',n:'Sistemas Inteligentes',p:'MCC',s:1,d:'CC',u:U4(['Búsqueda heurística','Representación del conocimiento','Razonamiento probabilístico','Agentes inteligentes'])},
@@ -208,6 +246,14 @@ const MAT=[
 {k:'MCC-202',n:'Cómputo Paralelo',p:'MCC',s:2,d:'SE',u:U4(['Arquitecturas paralelas','Memoria compartida','Paso de mensajes','Cómputo en GPU'])},
 {k:'MCC-203',n:'Procesamiento de Lenguaje Natural',p:'MCC',s:2,d:'CC',u:U4(['Fundamentos lingüísticos','Representaciones vectoriales','Modelos de lenguaje','Aplicaciones'])},
 {k:'MCC-204',n:'Seminario de Investigación II',p:'MCC',s:2,d:'CC',tipo:'Seminario',u:U4(['Avance de tesis','Diseño experimental','Redacción científica','Coloquio'])},
+{k:'MCC-301',n:'Visión por Computadora',p:'MCC',s:3,d:'CC',u:U4(['Formación de imágenes','Características','Reconocimiento','Visión 3D'])},
+{k:'MCC-302',n:'Optimización Combinatoria',p:'MCC',s:3,d:'CC',u:U4(['Programación entera','Heurísticas','Metaheurísticas','Aplicaciones'])},
+{k:'MCC-303',n:'Sistemas Distribuidos',p:'MCC',s:3,d:'SE',u:U4(['Modelos','Consistencia','Tolerancia a fallas','Middleware'])},
+{k:'MCC-304',n:'Seminario de Investigación III',p:'MCC',s:3,d:'CC',tipo:'Seminario',u:U4(['Resultados preliminares','Artículo','Validación','Coloquio'])},
+{k:'MCC-401',n:'Tópicos Selectos de Computación',p:'MCC',s:4,d:'CC',tipo:'Optativa',u:U4(['Tema I','Tema II','Tema III','Proyecto'])},
+{k:'MCC-402',n:'Robótica Inteligente',p:'MCC',s:4,d:'SE',tipo:'Optativa',u:U4(['Cinemática','Percepción','Planeación','Control'])},
+{k:'MCC-403',n:'Computación Cuántica',p:'MCC',s:4,d:'CC',tipo:'Optativa',u:U4(['Qubits','Compuertas','Algoritmos cuánticos','Corrección de errores'])},
+{k:'MCC-404',n:'Seminario de Tesis',p:'MCC',s:4,d:'CC',tipo:'Seminario',u:U4(['Redacción de tesis','Revisión','Predefensa','Defensa'])},
 {k:'MIQ-101',n:'Termodinámica Avanzada',p:'MIQ',s:1,d:'IQ',u:U4(['Potenciales termodinámicos','Equilibrio de fases','Modelos de actividad','Ecuaciones de estado'])},
 {k:'MIQ-102',n:'Fenómenos de Transporte',p:'MIQ',s:1,d:'IQ',u:U4(['Transporte de momento','Transferencia de calor','Transferencia de masa','Analogías'])},
 {k:'MIQ-103',n:'Cinética y Diseño de Reactores',p:'MIQ',s:1,d:'IQ',u:U4(['Cinética química','Reactores ideales','Tiempos de residencia','Reactores no isotérmicos'])},
@@ -215,16 +261,24 @@ const MAT=[
 {k:'MIQ-201',n:'Ingeniería de Procesos Sustentables',p:'MIQ',s:2,d:'IQ',u:U4(['Análisis de ciclo de vida','Integración energética','Química verde','Indicadores'])},
 {k:'MIQ-202',n:'Catálisis Heterogénea',p:'MIQ',s:2,d:'IQ',u:U4(['Adsorción','Mecanismos superficiales','Caracterización','Desactivación'])},
 {k:'MIQ-203',n:'Matemáticas Aplicadas',p:'MIQ',s:2,d:'IQ',u:U4(['Álgebra lineal aplicada','Ecuaciones diferenciales parciales','Métodos de perturbación','Modelado'])},
-{k:'MIQ-204',n:'Seminario de Investigación II',p:'MIQ',s:2,d:'IQ',tipo:'Seminario',u:U4(['Avance de tesis','Diseño experimental','Redacción científica','Coloquio'])}
+{k:'MIQ-204',n:'Seminario de Investigación II',p:'MIQ',s:2,d:'IQ',tipo:'Seminario',u:U4(['Avance de tesis','Diseño experimental','Redacción científica','Coloquio'])},
+{k:'MIQ-301',n:'Ingeniería de Separaciones',p:'MIQ',s:3,d:'IQ',u:U4(['Destilación','Absorción','Extracción','Membranas'])},
+{k:'MIQ-302',n:'Simulación de Procesos',p:'MIQ',s:3,d:'IQ',u:U4(['Modelado','Simuladores','Análisis de sensibilidad','Casos de estudio'])},
+{k:'MIQ-303',n:'Bioprocesos',p:'MIQ',s:3,d:'IQ',u:U4(['Cinética microbiana','Biorreactores','Escalamiento','Separación de bioproductos'])},
+{k:'MIQ-304',n:'Seminario de Investigación III',p:'MIQ',s:3,d:'IQ',tipo:'Seminario',u:U4(['Resultados','Artículo','Validación','Coloquio'])},
+{k:'MIQ-401',n:'Optimización de Procesos',p:'MIQ',s:4,d:'IQ',u:U4(['Programación lineal','No lineal','Entera mixta','Aplicaciones'])},
+{k:'MIQ-402',n:'Nanomateriales',p:'MIQ',s:4,d:'IQ',tipo:'Optativa',u:U4(['Síntesis','Caracterización','Propiedades','Aplicaciones'])},
+{k:'MIQ-403',n:'Tratamiento de Aguas',p:'MIQ',s:4,d:'IQ',tipo:'Optativa',u:U4(['Calidad del agua','Procesos físicos','Procesos biológicos','Normatividad'])},
+{k:'MIQ-404',n:'Seminario de Tesis',p:'MIQ',s:4,d:'IQ',tipo:'Seminario',u:U4(['Redacción de tesis','Revisión','Predefensa','Defensa'])}
 ].map(m=>({area:DEP[m.d].n,eje:'Disciplinar',mod:'Presencial',tipo:'Curricular',f:'',obj:`Al finalizar la materia, el estudiantado desarrollará las competencias (conocimientos, habilidades y valores) de ${m.n.toLowerCase()} aplicadas a problemas de investigación del programa.`,...m}));
 /* Repositorio: un programa = una materia + un ciclo + un profesor */
-const PRGS0=[['MITC-201','AD26','p7'],['MITC-202','AD26','p1'],['MITC-203','AD26','p4'],['MITC-204','AD26','p2'],
+const PRGS0=[['MITC-401','AD26','p1'],['MITC-402','AD26','p7'],['MITC-403','AD26','p2'],['MITC-404','AD26','p3'],
 ['MITC-101','EJ27','p1'],['MITC-102','EJ27','p2'],['MITC-103','EJ27','p5'],['MITC-104','EJ27','p3'],
-['MCC-101','EJ27','p7'],['MCC-102','EJ27','p8'],['MCC-103','EJ27','x1'],['MCC-104','EJ27','p7'],
+['MCC-401','EJ27','p7'],['MCC-402','EJ27','p5'],['MCC-403','EJ27','x1'],['MCC-404','EJ27','p8'],
 ['MCC-201','EJ27','p8'],['MCC-202','EJ27','p6'],['MCC-203','EJ27','p9'],['MCC-204','EJ27','p7'],
 ['MIQ-101','EJ27','p10'],['MIQ-102','EJ27','p11'],['MIQ-103','EJ27','p12'],['MIQ-104','EJ27','p13'],
-['MIQ-201','EJ27','p11'],['MIQ-202','EJ27','p12'],['MIQ-204','EJ27','p13'],
-['MITC-201','AD27','p7'],['MITC-202','AD27','p1'],['MITC-203','AD27','p4'],['MITC-204','AD27','p2']]
+['MIQ-301','EJ27','p12'],['MIQ-302','EJ27','p11'],['MIQ-304','EJ27','p13'],
+['MITC-201','AD27','p7'],['MITC-202','AD27','p1'],['MITC-203','AD27','p4'],['MITC-204','AD27','p2'],['MIQ-201','AD27','p11'],['MIQ-202','AD27','p12']]
 .map(([k,per,prof])=>({k,per,prof,act:per==='AD26'?'Junio de 2026':'Noviembre de 2026'}));
 const PRGS=()=>S.prgs;
 const U=id=>USERS.find(u=>u.id===id)||{id:'sys',n:'Sistema (proceso automático)',r:'SYS'};
@@ -232,19 +286,22 @@ const M=k=>MAT.find(m=>m.k===k);
 const prgOf=(k,per,prof)=>PRGS().find(x=>x.k===k&&x.per===per&&x.prof===prof);
 const isPTC=id=>(U(id).cat||'').startsWith('PTC');
 const ipOf=id=>id==='sys'?'127.0.0.1':'10.20.'+(USERS.findIndex(u=>u.id===id)+11)+'.'+(30+id.length*17);
-const isWd=t=>{const d=new Date(t).getDay();return d!==0&&d!==6};
+const isWd=t=>{const d=new Date(t),w=d.getDay();return w!==0&&w!==6&&!INH.has(dk(d))};
 const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n-t)/H;t=n}return h};
 const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
 const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-const KEY='cargas-proto-v5';
+const KEY='cargas-proto-v6';
 let S=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now()+S.off*H;
 const byId=id=>S.cargas.find(c=>c.id===id);
 
 /* ---------- lógica de negocio ---------- */
-function log(c,uid,accion,ei,eo,com,t){S.audit.push({id:++S.seq,carga:c?c.id:null,folio:c?c.folio:'',usuario_id:uid,rol:U(uid).r,accion,ei,eo,estado_anterior:ei==null?'':EST[ei],estado_nuevo:eo==null?'':EST[eo],comentarios:com||'',fecha_hora_utc:new Date(t).toISOString(),ip_origen:ipOf(uid),t})}
+const hs=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0')};
+const recHash=(r,prev)=>hs([prev,r.id,r.carga,r.folio,r.usuario_id,r.rol,r.accion,r.estado_anterior,r.estado_nuevo,r.comentarios,r.fecha_hora_utc,r.ip_origen].join('|'));
+function log(c,uid,accion,ei,eo,com,t){const r={id:++S.seq,carga:c?c.id:null,folio:c?c.folio:'',usuario_id:uid,rol:U(uid).r,accion,ei,eo,estado_anterior:ei==null?'':EST[ei],estado_nuevo:eo==null?'':EST[eo],comentarios:com||'',fecha_hora_utc:new Date(t).toISOString(),ip_origen:ipOf(uid),t};r.prev=S.audit.length?S.audit[S.audit.length-1].h:'0'.repeat(16);r.h=recHash(r,r.prev);S.audit.push(r)}
+function verifica(){let prev='0'.repeat(16);for(const r of S.audit){if(r.prev!==prev||recHash(r,prev)!==r.h)return r;prev=r.h}return null}
 function notify(ids,asunto,cuerpo,c,t){[...new Set(ids)].forEach(p=>S.notifs.push({id:++S.seq,para:p,asunto,cuerpo,carga:c?c.id:null,t,leida:false}))}
 const profsOf=c=>[...new Set(c.mat.map(m=>m.p).filter(Boolean))];
 const acOf=k=>Object.keys(ACADS).find(a=>ACADS[a].n===M(k).area);
@@ -260,17 +317,17 @@ function resp(c){switch(c.e){case 0:return[coordOf(c.p).id];case 1:return profsO
 const canAct=(u,c)=>c.e>=1&&c.e<OK&&resp(c).includes(u.id);
 const canEdit=(u,c)=>c.e===0&&u.r==='POSG'&&u.p===c.p;
 function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'POSG':return c.p===u.p;case 'ACAD':return c.e>=1&&acadsOf(c).includes(u.ac);case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
-function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(send&&!x.gen.trim())e.push('Indique la generación.');
+function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(!x.g)e.push('Seleccione la generación.');else if(S.cargas.some(o=>o.p===x.p&&o.per===x.per&&o.g===x.g&&o.id!==x.id))e.push('Ya existe una carga de esta generación para este ciclo.');
  if(send&&!x.mat.length)e.push('La propuesta debe tener al menos una materia asignada (RF-03).');
  x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`)});
  const ks=x.mat.map(m=>m.k).filter(Boolean);if(new Set(ks).size!==ks.length)e.push('Hay materias repetidas.');
  if(send&&x.mat.length!==4&&!x.just.trim())e.push('RN-01: la carga estándar es de 4 materias. Capture la justificación de la excepción.');return e}
-function avisos(x){const w=[];const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.length)return w;
+function avisos(x){const w=[];if(x.hist)return w;const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.length)return w;
  const pct=Math.round(rows.filter(m=>isPTC(m.p)).length/rows.length*100);if(pct<60)w.push(`Solo ${pct} % de los cursos los imparten PTC; el formato pide al menos 60 %.`);
  rows.filter(m=>!prgOf(m.k,x.per,m.p)).forEach(m=>w.push(`${m.k}: no hay programa de ${U(m.p).n} para ${PER[x.per]} en el repositorio.`));
  rows.filter(m=>U(m.p).cat==='Externo').forEach(m=>w.push(`${U(m.p).n} es profesor externo: DAP debe verificar el convenio y la carta de aceptación.`));
  rows.filter(m=>m.d&&m.d!==M(m.k).d).forEach(m=>w.push(`${m.k} es interdepartamental: la materia es de ${DEP[M(m.k).d].n} según el plan y la aprueba el jefe de ${DEP[m.d].n}, departamento del profesor.`));return w}
-function crear(x,uid,t){const c={id:'c'+(++S.seq),folio:`CA-${x.per}-${x.p}-S${x.sem}`,per:x.per,p:x.p,d:PROG[x.p].d,sem:x.sem,gen:x.gen,mat:x.mat.map(m=>({...m})),just:x.just||'',e:0,vbp:{},vba:{},vbj:{},ts:t,sla:{},cr:t};
+function crear(x,uid,t){const c={id:'c'+(++S.seq),folio:`CA-${x.per}-${x.p}-G${cY(x.g)%100}${cH(x.g)?'AD':'EJ'}-S${semOf(x.g,x.per)}`,per:x.per,p:x.p,d:PROG[x.p].d,g:x.g,sem:semOf(x.g,x.per),gen:genLbl(PROG[x.p],x.g),mat:x.mat.map(m=>({...m})),just:x.just||'',e:0,vbp:{},vba:{},vbj:{},ts:t,sla:{},cr:t};
  if(S.cargas.some(o=>o.folio===c.folio))c.folio+='-'+(S.cargas.filter(o=>o.folio.startsWith(c.folio)).length+1);S.cargas.push(c);log(c,uid,'Creación de propuesta',null,0,'',t);return c}
 function enviar(c,uid,t){if(!canEdit(U(uid),c))return['Solo el Coordinador de Posgrado puede enviar la carga.'];const err=validar(c,true);if(err.length)return err;
  c.e=1;c.vbp={};c.vba={};c.vbj={};c.ts=t;c.sla={};log(c,uid,'Envío a flujo de aprobación',0,1,'',t);
@@ -289,24 +346,29 @@ function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const
  if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
  if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
 function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
-function seed(){S={v:5,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:20},res:SUMP.flatMap(([,,,,cs],i)=>cs.map(([e,h])=>({i,e,ts:agoBH(h)}))),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
+function seed(){S={v:6,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
  const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
- const mk=(per,p,sem,gen,rows,n,just,h)=>crear({per,p,sem,gen,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
- const A=mk('AD26','MITC',2,'2026-2028',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],11,'',900);
- flow(A,[['e','c1',890],['a','p7',884],['a','p1',880],['a','p4',876],['a','p2',870],['a','a2',862],['a','a4',860],['a','j1',850],['a','j3',845],['a','s1',830],['a','d1',815],['a','dap1',800,'Programas verificados en repositorio.']]);
- const B=mk('EJ27','MITC',1,'2027-2029',[['MITC-101','p1'],['MITC-102','p2'],['MITC-103','p5'],['MITC-104','p3']],9,'',220);
+ const mk=(per,p,g,rows,n,just,h)=>crear({per,p,g,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
+ const hist=(per,p,g,profs,n)=>{const sem=semOf(g,per);const ks=MAT.filter(m=>m.p===p&&m.s===sem).map(m=>m.k);const t=pDate(CINI[per])-25*864e5;const c=crear({per,p,g,mat:ks.map((k,i)=>({k,p:profs[i%profs.length],d:deptRow(k,profs[i%profs.length]),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just:''},'sys',t-10*864e5);c.e=OK;c.ap=t;c.hist=true;c.ts=t;log(c,'sys','Carga histórica migrada (DO-PL-FO-04)',0,OK,'Aprobada en el proceso anterior; sin bitácora de firmas',t);return c};
+ hist('EJ25','MITC','EJ25',['p1','p2','p5','p3'],12);hist('AD25','MITC','EJ25',['p7','p1','p4','p2'],12);hist('EJ26','MITC','EJ25',['p7','p1','p4','p3'],11);
+ hist('AD25','MCC','AD25',['p7','p8','p9','p7'],8);hist('EJ26','MCC','AD25',['p8','p6','p9','p7'],8);hist('AD26','MCC','AD25',['p9','p8','p5','p7'],8);hist('AD26','MCC','AD26',['p7','p8','p9','p8'],7);
+ hist('EJ25','MIQ','EJ25',['p10','p11','p12','p13'],7);hist('AD25','MIQ','EJ25',['p11','p12','p10','p13'],7);hist('EJ26','MIQ','EJ25',['p12','p11','p10','p13'],6);hist('AD26','MIQ','EJ25',['p10','p11','p12','p13'],6);
+ hist('EJ26','MIQ','EJ26',['p10','p11','p12','p13'],6);hist('AD26','MIQ','EJ26',['p11','p12','p10','p13'],6);
+ const A=mk('AD26','MITC','EJ25',[['MITC-401','p1'],['MITC-402','p7'],['MITC-403','p2'],['MITC-404','p3']],11,'',900);
+ flow(A,[['e','c1',890],['a','p1',884],['a','p7',880],['a','p2',876],['a','p3',870],['a','a2',862],['a','a4',860],['a','j1',850],['a','j3',845],['a','s1',830],['a','d1',815],['a','dap1',800,'Programas verificados en repositorio.']]);
+ const B=mk('EJ27','MITC','EJ27',[['MITC-101','p1'],['MITC-102','p2'],['MITC-103','p5'],['MITC-104','p3']],9,'',220);
  flow(B,[['e','c1',210],['a','p1',205],['a','p2',200],['a','p5',196,'De acuerdo con el periodo del 16 de marzo al 8 de abril.'],['a','p3',190],['a','a1',172,'Carga revisada por la academia.'],['a','a4',170],['a','j1',150],['a','j2',120,'Visto bueno para MITC-103 (Sistemas Electrónicos).'],['a','s1',90,'Pertinente con las LGAC del posgrado.'],['a','d1',10]]);
- const C=mk('EJ27','MCC',1,'2027-2029',[['MCC-101','p7'],['MCC-102','p8'],['MCC-103','x1'],['MCC-104','p7']],8,'',40);
+ const C=mk('EJ27','MCC','AD25',[['MCC-401','p7'],['MCC-402','p5'],['MCC-403','x1'],['MCC-404','p8']],8,'',40);
  flow(C,[['e','c2',24],['a','p8',12,'Sin observaciones.']]);
- const I=mk('EJ27','MCC',2,'2026-2028',[['MCC-201','p8'],['MCC-202','p6'],['MCC-203','p9'],['MCC-204','p7']],7,'',130);
+ const I=mk('EJ27','MCC','AD26',[['MCC-201','p8'],['MCC-202','p6'],['MCC-203','p9'],['MCC-204','p7']],7,'',130);
  flow(I,[['e','c2',120],['a','p8',115],['a','p6',112],['a','p9',110],['a','p7',105],['a','a2',58],['a','a5',56],['a','j3',52]]);
- const Hh=mk('EJ27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','p11'],['MIQ-103','p12'],['MIQ-104','p13']],6,'',200);
+ const Hh=mk('EJ27','MIQ','EJ27',[['MIQ-101','p10'],['MIQ-102','p11'],['MIQ-103','p12'],['MIQ-104','p13']],6,'',200);
  flow(Hh,[['e','c3',190],['a','p10',185],['a','p11',182],['a','p12',180],['a','p13',176],['a','a3',160],['a','j4',140],['a','s2',96,'Sin observaciones.']]);
- const E=mk('EJ27','MIQ',2,'2026-2028',[['MIQ-201','p11'],['MIQ-202','p12'],['MIQ-203','p10'],['MIQ-204','p13']],6,'',160);
- flow(E,[['e','c3',150],['a','p11',145],['a','p12',142],['a','p10',140],['a','p13',138],['a','a3',120],['a','j4',110],['a','s2',90],['a','d2',70],['r','dap1',30,'Falta el programa de MIQ-203 Matemáticas Aplicadas para Enero–junio 2027. Anexarlo al repositorio y reenviar.',0]]);
- const F2=mk('AD27','MITC',2,'2027-2029',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],9,'',60);
+ const E=mk('EJ27','MIQ','EJ26',[['MIQ-301','p12'],['MIQ-302','p11'],['MIQ-303','p10'],['MIQ-304','p13']],6,'',160);
+ flow(E,[['e','c3',150],['a','p12',145],['a','p11',142],['a','p10',140],['a','p13',138],['a','a3',120],['a','j4',110],['a','s2',90],['a','d2',70],['r','dap1',30,'Falta el programa de MIQ-303 Bioprocesos para Enero–junio 2027. Anexarlo al repositorio y reenviar.',0]]);
+ const F2=mk('AD27','MITC','EJ27',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],9,'',60);
  flow(F2,[['e','c1',50],['a','p7',40],['a','p1',35],['a','p4',30],['a','p2',20]]);
- mk('AD27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','']],6,'',3);
+ mk('AD27','MIQ','EJ27',[['MIQ-201','p11'],['MIQ-202','']],6,'',3);
  sla();save()}
 
 /* ---------- vistas ---------- */
@@ -316,8 +378,8 @@ const pill=c=>`<span class="pill e${c.e===OK?6:c.e}">${esc(EST[c.e])}</span>`;
 const mini=c=>`<div class="mini" aria-hidden="true">${ESC.map((x,i)=>`<span class="${i<c.e||c.e===OK?'d':i===c.e?'c':''}"></span>`).join('')}</div>`;
 function slaTag(c){if(c.e<1||c.e>=OK)return'';const h=bh(c.ts,now());const k=h>=S.cfg.esc?'esc':h>=S.cfg.rec?'rec':'';return`<span class="sla ${k}">${Math.floor(h)} h háb.${k==='esc'?' · escalada':k==='rec'?' · recordatorio':''}</span>`}
 const respTxt=c=>c.e===OK?'Concluida':resp(c).map(i=>U(i).n).join(', ')||'—';
-const progLbl=c=>`${PROG[c.p].n} · ${SEMN[c.sem]} semestre`;
-const card=c=>`<a class="card" href="#carga-${esc(c.id)}"><div class="k">${esc(c.folio)}</div><h3>${esc(progLbl(c))}</h3><div class="m">${esc(PER[c.per])} · Generación ${esc(c.gen)}</div>${mini(c)}<div class="row" style="justify-content:space-between">${pill(c)}${slaTag(c)}</div></a>`;
+const progLbl=c=>`${PROG[c.p].n} · ${SEMN[c.sem]||c.sem+'.º'} semestre`;
+const card=c=>`<a class="card" href="#carga-${esc(c.id)}"><div class="k">${esc(c.folio)}</div><h3>${esc(progLbl(c))}</h3><div class="m">${esc(PER[c.per])} · Generación ${esc(c.gen)}${c.hist?' · histórica':''}</div>${mini(c)}<div class="row" style="justify-content:space-between">${pill(c)}${slaTag(c)}</div></a>`;
 function table(list){if(!list.length)return'<p class="m">No hay cargas que coincidan.</p>';return`<table class="stack"><thead><tr><th>Folio</th><th>Posgrado y semestre</th><th>Ciclo</th><th>Estado</th><th>Responsable actual</th><th class="num">Tiempo en estado</th></tr></thead><tbody>${list.map(c=>`<tr class="go" data-act="open" data-id="${esc(c.id)}"><td class="nw"><a href="#carga-${esc(c.id)}">${esc(c.folio)}</a></td><td>${esc(progLbl(c))}</td><td class="nw">${esc(PER[c.per])}</td><td>${pill(c)}</td><td>${esc(respTxt(c))}</td><td class="num">${slaTag(c)||'<span class="m">—</span>'}</td></tr>`).join('')}</tbody></table>`}
 const sel=(id,opts,v,f,cls)=>`<select id="${id}"${f?` data-f="${f}"`:''}${cls?` class="${cls}"`:''}>${opts.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
 const warnBox=w=>w.length?`<div class="wbox"><b>Alertas para revisión</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
@@ -361,7 +423,7 @@ function vDetalle(u,id){const c=byId(id);if(!c||!visible(u,c))return`<h1>Sin acc
  <div class="panel"><h2>Bitácora de la carga</h2><ul class="tl">${ev.map(a=>`<li class="${a.eo!=null&&a.ei!=null&&a.eo<a.ei?'rej':a.usuario_id==='sys'?'sys':''}"><b>${esc(a.accion)}</b>${a.ei!=null&&a.eo!==a.ei?` <span class="m">${esc(ESC[a.ei]??'')} → ${esc(ESC[a.eo])}</span>`:''}<div class="m">${esc(U(a.usuario_id).n)} · ${esc(ROL[a.rol])} · ${esc(fmt(a.t))}</div>${a.comentarios?`<div>${esc(a.comentarios)}</div>`:''}</li>`).join('')}</ul></div></div>
  <div class="panel">${act}</div></div>`}
 function vForm(u,id){if(u.r!=='POSG')return`<h1>Sin acceso</h1><p class="info">Solo el Coordinador de Posgrado captura la carga (RF-01).</p>`;
- const h=location.hash;if(!D||D.src!==h){if(id){const c=byId(id);if(!c||!canEdit(u,c))return`<h1>No editable</h1><p class="info">La carga no está en Borrador o no pertenece a su posgrado.</p>`;D={src:h,id,per:c.per,p:c.p,sem:c.sem,gen:c.gen,mat:c.mat.map(m=>({...m})),just:c.just,errs:[]}}else{D={src:h,id:null,per:'AD27',p:u.p,sem:1,gen:'',mat:[],just:'',errs:[]};fillSem()}}
+ const h=location.hash;if(!D||D.src!==h){if(id){const c=byId(id);if(!c||!canEdit(u,c))return`<h1>No editable</h1><p class="info">La carga no está en Borrador o no pertenece a su posgrado.</p>`;D={src:h,id,per:c.per,p:c.p,g:c.g,sem:c.sem,mat:c.mat.map(m=>({...m})),just:c.just,errs:[]}}else{const per=nextPer(),eg=expGens(PROG[u.p],per);const g=eg.find(g=>!S.cargas.some(c=>c.p===u.p&&c.per===per&&c.g===g))||eg[0]||'';D={src:h,id:null,per,p:u.p,g,sem:g?semOf(g,per):1,mat:[],just:'',errs:[]};fillSem()}}
  const sems=[...new Set(MAT.filter(m=>m.p===D.p).map(m=>m.s))];
  const avail=PRGS().filter(x=>M(x.k).p===D.p&&x.per===D.per).sort((a,b)=>a.k.localeCompare(b.k));
  const sinP=MAT.filter(m=>m.p===D.p&&!avail.some(x=>x.k===m.k));
@@ -371,14 +433,14 @@ function vForm(u,id){if(u.r!=='POSG')return`<h1>Sin acceso</h1><p class="info">S
  <div class="row" style="justify-content:space-between"><span class="m">${pu?`${esc(pu.cat)}${pu.ext?' · '+esc(pu.ext):''}`:''}${m.k&&M(m.k).f?' · '+esc(M(m.k).f):''}${m.k&&m.d&&m.d!==M(m.k).d?' · interdepartamental':''}</span><button type="button" class="btn sm" data-act="delrow" data-id="${i}">Quitar materia</button></div></div>`};
  return`<p class="m"><a href="#bandeja">Bandeja</a> / ${D.id?'Editar '+esc(byId(D.id).folio):'Nueva propuesta'}</p><div class="head"><div><h1>${D.id?'Editar propuesta de carga':'Nueva propuesta de carga'}</h1><p class="sub">Formato DO-PL-FO-04 · ${esc(PROG[D.p].n)} · se guarda en Borrador (RF-01)</p></div><a class="btn" href="#programas">Subir programa al repositorio</a></div>
  <form id="form" class="panel" style="max-width:980px">${D.errs.length?`<div class="err"><b>Revise lo siguiente:</b><ul>${D.errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
- <div class="filters"><div><label class="f" for="f-prog">Nombre del posgrado</label>${sel('f-prog',[[D.p,PROG[D.p].n]],D.p)}</div><div><label class="f" for="f-per">Ciclo escolar</label>${sel('f-per',Object.entries(PER),D.per)}</div><div><label class="f" for="f-sem">Semestre</label>${sel('f-sem',sems.map(s=>[s,SEMN[s]]),D.sem)}</div><div><label class="f" for="f-gen">Generación</label><input id="f-gen" placeholder="p. ej. 2027-2029" value="${esc(D.gen)}"></div></div>
+ <div class="filters"><div><label class="f" for="f-prog">Nombre del posgrado</label>${sel('f-prog',[[D.p,PROG[D.p].n]],D.p)}</div><div><label class="f" for="f-per">Ciclo escolar</label>${sel('f-per',CIC.filter(c=>cAbs(c[0])>=cAbs(nextPer())||c[0]===D.per).map(c=>[c[0],perN(c[0])]),D.per)}</div><div><label class="f" for="f-gen">Generación y semestre</label>${sel('f-gen',[['','Seleccione…'],...expGens(PROG[D.p],D.per).map(g=>[g,genLbl(PROG[D.p],g)+' · semestre '+semOf(g,D.per)+' de '+nSem(PROG[D.p])+(S.cargas.some(c=>c.p===D.p&&c.per===D.per&&c.g===g&&c.id!==D.id)?' · ya tiene carga':'')])],D.g)}</div></div>
  <h3>Materias (${D.mat.length} de 4 estándar)</h3><p class="m">El profesor viene del programa elegido; el jefe que aprueba es el del departamento del profesor.</p>${D.mat.map(box).join('')||'<p class="m">Sin materias.</p>'}
  <div class="row"><button type="button" class="btn sm" data-act="addrow">Agregar materia</button><button type="button" class="btn sm" data-act="precarga">Precargar materias del semestre</button></div>
  ${warnBox(avisos(D))}
  <label class="f" for="f-just">Justificación de excepción a RN-01 ${D.mat.length!==4?'(obligatoria: la propuesta no tiene 4 materias)':'(solo si aplica)'}</label><textarea id="f-just">${esc(D.just)}</textarea>
  <div class="row" style="margin-top:16px"><button type="button" class="btn" data-act="guardar">Guardar borrador</button><button type="button" class="btn pri" data-act="guardarEnviar">Guardar y enviar a flujo</button><a class="btn" href="${D.id?'#carga-'+esc(D.id):'#bandeja'}">Cancelar</a></div></form>`}
 function fillSem(){D.mat=MAT.filter(m=>m.p===D.p&&m.s===D.sem).map(m=>{const ps=PRGS().filter(x=>x.k===m.k&&x.per===D.per);const p=ps.length===1?ps[0].prof:'';return{k:p?m.k:'',p,d:p?deptRow(m.k,p):'',id:'Español',fn:m.tipo==='Seminario'?1:0,tut:false,n:''}})}
-function readForm(){D.per=$('#f-per').value;D.p=$('#f-prog').value;D.sem=+$('#f-sem').value;D.gen=$('#f-gen').value;D.just=$('#f-just').value;
+function readForm(){D.per=$('#f-per').value;D.p=$('#f-prog').value;D.g=$('#f-gen').value;D.sem=D.g?semOf(D.g,D.per):0;D.just=$('#f-just').value;
  D.mat=[...document.querySelectorAll('.mrow2')].map(r=>{const[k,p]=(r.querySelector('.fr').value||'|').split('|');return{k,p,d:k?deptRow(k,p):'',id:r.querySelector('.fi').value,fn:+r.querySelector('.ff').value,n:r.querySelector('.fn').value,tut:r.querySelector('.ft').checked}})}
 function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter(x=>{const m=M(x.k);return(!F.pp||m.p===F.pp)&&(!F.pc||x.per===F.pc)&&(!q||(m.k+m.n+U(x.prof).n).toLowerCase().includes(q))});
  return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02).</p></div></div>${u.r==='POSG'?upPanel(u):''}
@@ -412,26 +474,35 @@ function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1>
  const act=S.cargas.filter(c=>c.e>=1&&c.e<OK);const alert=act.filter(c=>bh(c.ts,now())>=S.cfg.rec).length;
  const q=(F.aq||'').toLowerCase();const ev=S.audit.filter(a=>(!F.aa||a.accion===F.aa)&&(!q||(a.folio+a.usuario_id+U(a.usuario_id).n+a.accion+a.comentarios).toLowerCase().includes(q))).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Auditoría y tiempos de respuesta</h1><p class="sub">Bitácora inmutable: la aplicación no ofrece edición ni borrado (RNF-01).</p></div></div>
+ ${(()=>{const bad=verifica();const last=S.audit[S.audit.length-1];return`<div class="panel ${bad?'bad':''}"><h2>Integridad de la bitácora</h2>${bad?`<p class="sla esc" style="font-size:16px">Alteración detectada en el registro #${bad.id} (${esc(bad.accion)}, ${esc(bad.folio)}). Su sello no coincide con su contenido o con el registro anterior.</p>`:`<p><b>Cadena íntegra.</b> ${S.audit.length} registros encadenados; cada uno guarda el sello del anterior. Último sello: <code>${esc(last.h)}</code>.</p>`}<p class="m">Cada registro se sella con su contenido más el sello del registro previo, así que modificar o borrar uno rompe la cadena desde ese punto. En producción se usaría SHA-256 calculado en el servidor.</p><details><summary>Prueba de detección (solo prototipo)</summary><p class="m">Altera el comentario de un registro sin recalcular su sello, como haría alguien con acceso directo a la base de datos. Se revierte con "Restablecer datos de ejemplo".</p><button class="btn sm mag" data-act="alterar">Alterar un registro</button></details></div>`})()}
  <div class="kpis"><div class="kpi"><b>${act.length}</b><span>cargas en flujo</span></div><div class="kpi"><b>${S.cargas.filter(c=>c.e===OK).length}</b><span>aprobadas</span></div><div class="kpi"><b>${S.audit.filter(a=>a.accion==='Rechazo y devolución').length}</b><span>rechazos registrados</span></div><div class="kpi hot"><b>${alert}</b><span>con alerta de inactividad</span></div></div>
  <div class="panel"><h2>Tiempo promedio de respuesta por etapa (horas hábiles)</h2><div class="bars">${avg.map(([i,v,n])=>`<div class="r"><span>${esc(ESC[i])}</span><div class="t"><div class="b${v>=S.cfg.rec?' hot':''}" style="width:${(v/mx*100).toFixed(1)}%"></div></div><span class="num">${v.toFixed(1)} h · ${n} casos</span></div>`).join('')}</div><p class="m">Calculado con los cambios de estado de la bitácora. Umbral de recordatorio: ${S.cfg.rec} h.</p></div>
  <div class="filters">${sel('fa-a',[['','Todas las acciones'],...[...new Set(S.audit.map(a=>a.accion))].sort().map(a=>[a,a])],F.aa||'','aa')}<input id="fa-q" data-f="aq" placeholder="Buscar folio, usuario o comentario" value="${esc(F.aq||'')}"></div>
- <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td></tr>`).join('')}</tbody></table></div>`}
+ <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th><th>sello</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td><td class="nw"><code>${esc(a.h.slice(0,8))}</code></td></tr>`).join('')}</tbody></table></div>`}
 function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
-function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.2: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.3: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
  <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
  <li>El Coordinador de Posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
  <li>El Coordinador de Posgrado y el Coordinador de Academia son figuras diferentes. El de Posgrado sube los programas.</li>
  <li>Hay una academia por área académica, con un solo coordinador, dentro de un departamento. Si las materias son de varias áreas, aprueba el coordinador de cada academia.</li>
  <li>Las alertas de inactividad al DAP se quedan como están.</li>
- <li>El DAP tiene un panel con el avance de todos los posgrados (unos 26), que inician su ciclo en fechas distintas.</li>
+ <li>El DAP tiene un panel con el avance de todos los posgrados (unos 26).</li>
+ <li>Solo hay ciclos semestrales (enero–junio y agosto–diciembre). Cada posgrado inicia sus generaciones en uno de los dos.</li>
+ <li>Maestrías: 2 años (4 semestres). Doctorados: 4 años (8 semestres).</li>
+ <li>La carga debe estar aprobada 3 semanas antes del inicio de clases.</li>
+ <li>El Coordinador de Posgrado y el DAP consultan el historial de generaciones.</li>
  <li>Cada profesor da visto bueno solo a su materia; la carga avanza cuando todos lo otorgan.</li>
   <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
  <li>Un programa corresponde a un profesor y a un solo ciclo.</li>
  <li>Horas hábiles: lunes a viernes.</li></ul></div>
  <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
  <li>Hay un Coordinador de Posgrado por posgrado. La academia de cada materia sale del área académica de su programa.</li>
- <li>Una carga está en riesgo cuando faltan 20 días hábiles o menos (configurable) para el inicio del ciclo y no está aprobada.</li>
+ <li>Fecha límite = inicio de clases de posgrado menos 21 días naturales, recorrida al último día hábil. Para enero–junio 2027 (inicio 11 de enero) queda en el 15 de diciembre de 2026, por las vacaciones y los feriados del 16 al 18 de diciembre.</li>
+ <li>Un posgrado está en riesgo si faltan 10 días hábiles o menos (configurable) para la fecha límite y no tiene todas sus cargas aprobadas.</li>
+ <li>Se espera una carga por cada generación activa en el ciclo. Cada posgrado tiene su propia frecuencia de nuevas generaciones (anual o bienal).</li>
+ <li>Las horas y los días hábiles descuentan fines de semana, vacaciones y feriados de los calendarios 2026 y 2027. El 19 de julio (solo personal sindicalizado) no se descuenta.</li>
+ <li>Las cargas de 2025 y anteriores se cargan como históricas migradas, sin bitácora de firmas.</li>
  <li>El jefe que aprueba es el del departamento del profesor; para un profesor externo, el del departamento de la materia según el plan.</li>
  <li>Los jefes aprueban en paralelo; si uno rechaza, se borran los vistos buenos de los jefes.</li>
  <li>Secretario de Investigación y Decano actúan por centro académico; DAP es único.</li>
@@ -439,56 +510,73 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
- <li>¿Con cuántos días de anticipación al inicio del ciclo debe estar aprobada la carga?</li>
- <li>¿El panel debe usar el calendario escolar oficial (vacaciones y días inhábiles)?</li>
- <li>¿Qué tipos de ciclo existen además del semestral (cuatrimestral, trimestral, anual)?</li>
+ <li>¿Las tres semanas son naturales (21 días) o hábiles (15 días)?</li>
+ <li>¿Con qué frecuencia abre generación cada posgrado (cada año, cada dos años)?</li>
+ <li>¿Hasta qué año se migra el historial de cargas anteriores?</li>
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
  <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li></ul>
  <div class="row"><button class="btn mag" data-act="reset">Restablecer datos de ejemplo</button><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button></div></div></div>`}
 
-/* ---------- panel de avance del DAP ---------- */
+/* ---------- panel de avance del DAP y generaciones ---------- */
 const CEN2={CEA:'Centro de Ciencias Económicas y Administrativas',CSH:'Centro de Ciencias Sociales y Humanidades',CS:'Centro de Ciencias de la Salud',CA:'Centro de Ciencias Agropecuarias',CDC:'Centro de Ciencias del Diseño y de la Construcción',CAC:'Centro de las Artes y la Cultura'};
 Object.assign(CEN,CEN2);
-const NXT={MITC:['Enero–junio 2027','2027-01-18','EJ27'],MCC:['Enero–junio 2027','2027-01-25','EJ27'],MIQ:['Enero–junio 2027','2027-02-01','EJ27']};
-const SUMP=[['Doctorado en Ciencias Aplicadas y Tecnología','CCB','Enero–junio 2027','2027-01-25',[[7,60],[5,30]]],['Maestría en Ciencias con opción en Matemáticas Aplicadas','CCB','Enero–junio 2027','2027-01-18',[[3,90]]],
-['Doctorado en Ciencias de la Ingeniería','CCI','Enero–junio 2027','2027-02-01',[[1,20]]],['Maestría en Ingeniería Civil','CCI','Primer cuatrimestre 2027','2027-01-11',[[7,120]]],
-['Maestría en Administración','CEA','Primer trimestre 2027','2026-12-14',[[5,80]]],['Maestría en Impuestos','CEA','Primer cuatrimestre 2027','2027-01-04',[[2,30],[0,10]]],['Doctorado en Ciencias Administrativas','CEA','Enero–junio 2027','2027-01-25',[[7,200]]],['Maestría en Mercadotecnia','CEA','Primer trimestre 2027','2026-12-14',[[7,100]]],
-['Maestría en Investigación Educativa','CSH','Enero–junio 2027','2027-01-18',[[4,40]]],['Doctorado en Estudios Socioculturales','CSH','Agosto–diciembre 2027','2027-08-09',[]],['Maestría en Derecho','CSH','Primer cuatrimestre 2027','2027-01-11',[[0,15]]],['Maestría en Psicología','CSH','Enero–junio 2027','2027-01-25',[[6,12]]],
-['Maestría en Ciencias Biomédicas','CS','Enero–junio 2027','2027-01-18',[[7,50],[7,48]]],['Maestría en Salud Pública','CS','Enero–junio 2027','2027-02-08',[[1,8]]],['Doctorado en Ciencias Biológicas','CS','Enero–junio 2027','2027-02-08',[]],['Maestría en Ciencias Farmacéuticas','CS','Enero–junio 2027','2027-01-25',[[3,60]]],
-['Maestría en Ciencias Agronómicas y Veterinarias','CA','Enero–junio 2027','2027-01-18',[[2,100]]],['Doctorado en Ciencias Agronómicas y Veterinarias','CA','Enero–junio 2027','2027-01-18',[[7,30]]],
-['Maestría en Arquitectura','CDC','Enero–junio 2027','2027-01-25',[[4,10]]],['Maestría en Diseño','CDC','Enero–junio 2027','2027-01-25',[[1,52]]],['Doctorado en Ciencias del Diseño','CDC','Agosto–diciembre 2027','2027-08-16',[]],
-['Maestría en Arte','CAC','Enero–junio 2027','2027-01-18',[[5,20]]],['Maestría en Estudios de la Cultura','CAC','Enero–junio 2027','2027-02-01',[[0,5]]]];
+/* [nombre, centro, tipo, generación inicial, frecuencia en años, etapas EJ27 por generación esperada (-1 sin capturar), horas hábiles en la etapa] */
+const SUMP=[['Doctorado en Ciencias Aplicadas y Tecnología','CCB','D','AD23',2,[7,5]],['Maestría en Ciencias con opción en Matemáticas Aplicadas','CCB','M','EJ25',1,[3,-1]],
+['Doctorado en Ciencias de la Ingeniería','CCI','D','EJ23',2,[1,0]],['Maestría en Ingeniería Civil','CCI','M','AD24',1,[7,7]],
+['Maestría en Administración','CEA','M','EJ25',1,[5,2],[80,20]],['Maestría en Impuestos','CEA','M','AD25',2,[0]],['Doctorado en Ciencias Administrativas','CEA','D','AD24',2,[7,7]],['Maestría en Mercadotecnia','CEA','M','EJ26',2,[7]],
+['Maestría en Investigación Educativa','CSH','M','AD25',1,[4,4]],['Doctorado en Estudios Socioculturales','CSH','D','AD24',2,[]],['Maestría en Derecho','CSH','M','EJ26',1,[0,-1]],['Maestría en Psicología','CSH','M','AD25',2,[6]],
+['Maestría en Ciencias Biomédicas','CS','M','EJ25',1,[7,7]],['Maestría en Salud Pública','CS','M','AD26',2,[1]],['Doctorado en Ciencias Biológicas','CS','D','EJ24',1,[3,3,2,-1]],['Maestría en Ciencias Farmacéuticas','CS','M','EJ26',1,[3,1]],
+['Maestría en Ciencias Agronómicas y Veterinarias','CA','M','AD25',1,[2,2],[100,90]],['Doctorado en Ciencias Agronómicas y Veterinarias','CA','D','AD23',2,[7,7]],
+['Maestría en Arquitectura','CDC','M','EJ26',2,[4]],['Maestría en Diseño','CDC','M','AD25',1,[1,1]],['Doctorado en Ciencias del Diseño','CDC','D','EJ25',2,[]],
+['Maestría en Arte','CAC','M','EJ26',2,[5]],['Maestría en Estudios de la Cultura','CAC','M','AD26',2,[0]]];
+const sumP=x=>({n:x[0],c:x[1],t:x[2],g0:x[3],f:x[4]});
 const pDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
-const bdays=(a,b)=>{let n=0,t=new Date(a);t.setHours(0,0,0,0);const e=new Date(b);if(t>=e)return-Math.round(bh(b,a)/24);while(t<e){if(isWd(t.getTime()))n++;t.setDate(t.getDate()+1)}return n};
-function posRows(){const t=now();
- const det=Object.keys(NXT).map(k=>{const[ciclo,ini,per]=NXT[k];return{k,n:PROG[k].n,c:cenOf({p:k}),ciclo,ini,det:true,cs:S.cargas.filter(c=>c.p===k&&c.per===per).map(c=>({e:c.e,ts:c.ts,id:c.id,f:c.folio}))}});
- const sum=SUMP.map(([n,c,ciclo,ini],i)=>({k:'S'+i,n,c,ciclo,ini,det:false,cs:S.res.filter(r=>r.i===i)}));
- return[...det,...sum].map(r=>{const d=bdays(t,pDate(r.ini));const all=r.cs.length&&r.cs.every(c=>c.e===OK);const min=r.cs.length?Math.min(...r.cs.map(c=>c.e)):-1;const esc_=r.cs.some(c=>c.e>=1&&c.e<OK&&bh(c.ts,t)>=S.cfg.esc);
-  const st=all?'ok':d<=0?'venc':d<=S.cfg.riesgo?'riesgo':!r.cs.length?'sin':'tiempo';return{...r,d,min,esc:esc_,st}}).sort((a,b)=>pDate(a.ini)-pDate(b.ini)||a.n.localeCompare(b.n))}
+const limite=per=>{const t=new Date(pDate(CINI[per])-21*864e5);while(!isWd(t.getTime()))t.setDate(t.getDate()-1);t.setHours(23,59);return t.getTime()};
+const bdays=(a,b)=>{if(a>b)return-bdays(b,a);let n=0;const t=new Date(a);t.setHours(0,0,0,0);while(t.getTime()<=b){if(isWd(t.getTime()))n++;t.setDate(t.getDate()+1)}return n};
+const nextPer=()=>{const t=now();return(CIC.find(c=>pDate(c[1])>t)||CIC[CIC.length-1])[0]};
+const fmtL=t=>new Date(t).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function posRows(per){const t=now(),lim=limite(per),d=bdays(t,lim);
+ const det=Object.keys(PROG).map(k=>{const P=PROG[k];return{k,n:P.n,c:cenOf({p:k}),t:P.t,det:true,gs:expGens(P,per).map(g=>{const c=S.cargas.find(c=>c.p===k&&c.per===per&&c.g===g);return{g,lbl:genLbl(P,g),sem:semOf(g,per),e:c?c.e:-1,ts:c?c.ts:0,id:c&&c.id}})}});
+ const sum=SUMP.map((x,i)=>{const P=sumP(x);return{k:'S'+i,n:P.n,c:P.c,t:P.t,det:false,gs:expGens(P,per).map(g=>{const r=S.res.find(r=>r.i===i&&r.g===g&&r.per===per);return{g,lbl:genLbl(P,g),sem:semOf(g,per),e:r?r.e:-1,ts:r?r.ts:0}})}});
+ return[...det,...sum].map(r=>{const cap=r.gs.filter(g=>g.e>=0);const all=r.gs.length&&r.gs.every(g=>g.e===OK);const min=r.gs.length?Math.min(...r.gs.map(g=>g.e)):OK;const esc_=r.gs.some(g=>g.e>=1&&g.e<OK&&bh(g.ts,t)>=S.cfg.esc);
+  const st=!r.gs.length||all?'ok':d<=0?'venc':d<=S.cfg.riesgo?'riesgo':!cap.length?'sin':'tiempo';return{...r,min,esc:esc_,st,falt:r.gs.length-cap.length}}).sort((a,b)=>({venc:0,riesgo:1,sin:2,tiempo:3,ok:4}[a.st]-{venc:0,riesgo:1,sin:2,tiempo:3,ok:4}[b.st])||a.min-b.min||a.n.localeCompare(b.n))}
 const STL={ok:'Aprobada',venc:'Vencida',riesgo:'En riesgo',sin:'Sin carga',tiempo:'A tiempo'};
+const chip=(g,det)=>{const lbl=`S${g.sem} · gen. ${g.lbl}`;const st=g.e<0?'<span class="sla esc">sin capturar</span>':g.e===OK?'✓ aprobada':esc(ESC[g.e]);return`<span class="gch${g.e<0?' miss':g.e===OK?' ok':''}">${det&&g.id?`<a href="#carga-${esc(g.id)}">${esc(lbl)}</a>`:esc(lbl)}<small>${st}</small></span>`};
 function vAvance(u){if(!['DAP','CI'].includes(u.r))return`<h1>Sin acceso</h1><p class="info">Vista exclusiva del DAP y Control Interno.</p>`;
- const all=posRows();const cnt=k=>all.filter(r=>r.st===k).length;const t=now();const HZ=75;
+ const per=F.aper||nextPer();const all=posRows(per);const cnt=k=>all.filter(r=>r.st===k).length;const lim=limite(per),d=bdays(now(),lim);
+ const exp=all.reduce((a,r)=>a+r.gs.length,0),apr=all.reduce((a,r)=>a+r.gs.filter(g=>g.e===OK).length,0),falt=all.reduce((a,r)=>a+r.falt,0);
  const rows=all.filter(r=>(!F.ac||r.c===F.ac)&&(!F.as||r.st===F.as));
- const pos=r=>Math.max(0,Math.min(1,(pDate(r.ini)-t)/(HZ*864e5)))*100;
- return`<div class="head"><div><h1>${cnt('ok')} de ${all.length} posgrados tienen su carga aprobada; ${cnt('riesgo')+cnt('venc')} están en riesgo</h1><p class="sub">Avance de la carga del próximo ciclo de cada posgrado, ordenado por fecha de inicio. En riesgo: faltan ${S.cfg.riesgo} días hábiles o menos y la carga no está aprobada.</p></div></div>
- <div class="kpis"><div class="kpi"><b>${cnt('ok')}</b><span>aprobadas</span></div><div class="kpi"><b>${cnt('tiempo')}</b><span>en proceso a tiempo</span></div><div class="kpi hot"><b>${cnt('riesgo')+cnt('venc')}</b><span>en riesgo o vencidas</span></div><div class="kpi"><b>${cnt('sin')}</b><span>sin carga iniciada</span></div><div class="kpi hot"><b>${all.filter(r=>r.esc).length}</b><span>con carga escalada (SLA)</span></div></div>
- <div class="filters">${sel('fv-c',[['','Todos los centros'],...Object.entries(CEN)],F.ac||'','ac')}${sel('fv-s',[['','Todos los estados'],...Object.entries(STL)],F.as||'','as')}<div class="row"><label for="cfg-riesgo" class="m" style="white-space:nowrap">Riesgo a</label><input id="cfg-riesgo" type="number" min="1" value="${S.cfg.riesgo}" style="width:6em"><span class="m">días háb.</span></div></div>
- <div class="av"><div class="avh"><span>Posgrado</span><span>Etapa de la carga menos avanzada</span><span class="trk"><i>Hoy</i><i style="left:40%">+30 d</i><i style="left:80%">+60 d</i></span><span class="num">Días háb.</span><span>Estado</span></div>
- ${rows.map(r=>`<div class="avr ${r.st}"${r.det?` data-act="verpos" data-id="${r.k}" role="link" tabindex="0"`:''}><span><b>${esc(r.n)}</b><small>${esc(CEN[r.c])} · ${esc(r.ciclo)}${r.det?'':' · resumen de ejemplo'}</small></span>
- <span>${r.cs.length?`<span class="mini">${ESC.map((x,i)=>`<span class="${i<r.min||r.min===OK?'d':i===r.min?'c':''}"></span>`).join('')}</span><small>${r.min===OK?'Todas aprobadas':esc(ESC[r.min])} · ${r.cs.length} ${r.cs.length>1?'cargas':'carga'}${r.esc?' · <b class="sla esc">escalada</b>':''}</small>`:'<small>Sin carga capturada</small>'}</span>
- <span class="trk"><span class="ln"></span><span class="dot" style="left:${pos(r).toFixed(1)}%"></span><small style="left:${Math.min(pos(r),78).toFixed(1)}%">${esc(new Date(pDate(r.ini)).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:pos(r)>=100?'numeric':undefined}))}${pos(r)>=100?' →':''}</small></span>
- <span class="num">${r.d}</span><span><span class="pill st-${r.st}">${STL[r.st]}</span></span></div>`).join('')}</div>
- <p class="m">Los posgrados con nombre en el catálogo de ejemplo (MITC, MCC, MIQ) tienen flujo completo y abren sus cargas; los demás son un resumen ilustrativo. Días hábiles = lunes a viernes, sin vacaciones ni días inhábiles del calendario escolar.</p>`}
+ return`<div class="head"><div><h1>${apr} de ${exp} cargas de ${esc(perN(per).toLowerCase())} están aprobadas; quedan ${d>0?d+' días hábiles':'0 días hábiles'} para la fecha límite</h1><p class="sub">Inicio de clases de posgrado: ${esc(fmtL(pDate(CINI[per])))}. Fecha límite de aprobación: ${esc(fmtL(lim))} (3 semanas antes, recorrida al último día hábil según el calendario escolar).</p></div><div>${sel('fv-p',CIC.filter(c=>cAbs(c[0])>=cAbs(nextPer())).map(c=>[c[0],perN(c[0])]),per,'aper')}</div></div>
+ <div class="kpis"><div class="kpi"><b>${apr}</b><span>cargas aprobadas</span></div><div class="kpi"><b>${exp-apr-falt}</b><span>cargas en flujo</span></div><div class="kpi hot"><b>${falt}</b><span>cargas sin capturar</span></div><div class="kpi hot"><b>${cnt('riesgo')+cnt('venc')}</b><span>posgrados en riesgo o vencidos</span></div><div class="kpi"><b>${all.length}</b><span>posgrados</span></div></div>
+ <div class="filters">${sel('fv-c',[['','Todos los centros'],...Object.entries(CEN)],F.ac||'','ac')}${sel('fv-s',[['','Todos los estados'],...Object.entries(STL)],F.as||'','as')}<div class="row"><label for="cfg-riesgo" class="m" style="white-space:nowrap">En riesgo a</label><input id="cfg-riesgo" type="number" min="1" value="${S.cfg.riesgo}" style="width:6em"><span class="m">días háb. del límite</span></div></div>
+ <div class="av"><div class="avh"><span>Posgrado</span><span>Cargas esperadas: una por generación activa</span><span>Etapa menos avanzada</span><span>Estado</span></div>
+ ${rows.map(r=>`<div class="avr ${r.st}"><span><b>${r.det?`<a href="#generaciones" data-act="verpos" data-id="${r.k}">${esc(r.n)}</a>`:esc(r.n)}</b><small>${esc(CEN[r.c])} · ${r.t==='D'?'doctorado, 8 semestres':'maestría, 4 semestres'}${r.det?'':' · resumen de ejemplo'}</small></span>
+ <span class="gchs">${r.gs.length?r.gs.map(g=>chip(g,r.det)).join(''):'<small>Sin generaciones activas este ciclo</small>'}</span>
+ <span>${r.gs.length?`<span class="mini">${ESC.map((x,i)=>`<span class="${i<r.min||r.min===OK?'d':i===r.min?'c':''}"></span>`).join('')}</span><small>${r.min===OK?'Todas aprobadas':r.min<0?'Falta capturar':esc(ESC[r.min])}${r.esc?' · <b class="sla esc">escalada</b>':''}</small>`:''}</span>
+ <span><span class="pill st-${r.st}">${STL[r.st]}</span></span></div>`).join('')}</div>
+ <p class="m">MITC, MCC y MIQ tienen flujo completo e historial; los otros 23 posgrados son un resumen ilustrativo con nombres inventados. Días hábiles: lunes a viernes, sin vacaciones ni días feriados de los calendarios escolares 2026 y 2027.</p>`}
+function vGeneraciones(u){if(!['POSG','DAP','CI'].includes(u.r))return`<h1>Sin acceso</h1><p class="info">Vista del Coordinador de Posgrado, DAP y Control Interno.</p>`;
+ const k=u.r==='POSG'?u.p:(F.gp&&PROG[F.gp]?F.gp:'MITC');const P=PROG[k];const cur=cAbs(nextPer());
+ const cols=CIC.map(c=>c[0]);const gens=gensOf(P,cAbs(cols[cols.length-1])).filter(g=>semOf(g,cols[0])<=nSem(P)).concat(cAbs(P.g0)>cAbs(cols[0])?[]:[]);
+ const allG=[...new Set([...gens,...S.cargas.filter(c=>c.p===k).map(c=>c.g)])].sort((a,b)=>cAbs(a)-cAbs(b));
+ const cell=(g,per)=>{const n=semOf(g,per);if(n<1||n>nSem(P))return'<td></td>';const c=S.cargas.find(c=>c.p===k&&c.per===per&&c.g===g);
+  if(c)return`<td><a class="gcell ${c.e===OK?'ok':'fl'}" href="#carga-${esc(c.id)}"><b>S${n}</b><small>${c.e===OK?'✓ aprobada':esc(ESC[c.e])}</small></a></td>`;
+  return`<td><span class="gcell ${cAbs(per)<=cur?'miss':'fut'}"><b>S${n}</b><small>${cAbs(per)<=cur?'sin carga':'por venir'}</small></span></td>`};
+ const est=g=>{const last=cAbs(g)+nSem(P)-1;return cAbs(g)>cur?'Por iniciar':last<cur?'Concluida':'En curso'};
+ return`<div class="head"><div><h1>Historial de generaciones</h1><p class="sub">${esc(P.n)} · ${P.t==='D'?'doctorado de 8 semestres':'maestría de 4 semestres'} · nueva generación ${P.f===1?'cada año':'cada '+P.f+' años'} en ${cH(P.g0)?'agosto':'enero'}</p></div>${u.r!=='POSG'?`<div>${sel('fg-p',Object.entries(PROG).map(([kk,v])=>[kk,v.n]),k,'gp')}</div>`:''}</div>
+ <div class="scroll"><table class="gtab"><thead><tr><th>Generación</th>${cols.map(c=>`<th>${esc(perN(c))}${cAbs(c)===cur?'<br><small>próximo ciclo</small>':''}</th>`).join('')}</tr></thead><tbody>
+ ${allG.map(g=>`<tr><th><b>${esc(genLbl(P,g))}</b><small>Inicio ${esc(perN(g).toLowerCase())} · ${est(g)}</small><small>${S.cargas.filter(c=>c.p===k&&c.g===g&&c.e===OK).length} de ${nSem(P)} cargas aprobadas</small></th>${cols.map(c=>cell(g,c)).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="m">Las cargas de 2025 y de semestres anteriores se muestran como históricas migradas (sin bitácora de firmas). Cada celda abre la carga.</p>`}
 
 /* ---------- ruteo y eventos ---------- */
-const NAV=[['avance','Avance de posgrados',r=>['DAP','CI'].includes(r)],['bandeja','Bandeja',r=>!['CE','CI'].includes(r)],['cargas','Cargas',r=>r!=='CE'],['programas','Programas',()=>1],['escolar','Control Escolar',r=>['CE','DAP'].includes(r)],['auditoria','Auditoría',r=>['CI','DAP'].includes(r)],['avisos','Avisos',()=>1],['supuestos','Supuestos y preguntas',()=>1]];
+const NAV=[['avance','Avance de posgrados',r=>['DAP','CI'].includes(r)],['generaciones','Generaciones',r=>['POSG','DAP','CI'].includes(r)],['bandeja','Bandeja',r=>!['CE','CI'].includes(r)],['cargas','Cargas',r=>r!=='CE'],['programas','Programas',()=>1],['escolar','Control Escolar',r=>['CE','DAP'].includes(r)],['auditoria','Auditoría',r=>['CI','DAP'].includes(r)],['avisos','Avisos',()=>1],['supuestos','Supuestos y preguntas',()=>1]];
 const home=u=>u.r==='CE'?'escolar':['CI','DAP'].includes(u.r)?'avance':'bandeja';
 function render(){const u=U(S.cur);let h=location.hash.slice(1)||home(u);
  const unread=S.notifs.filter(n=>n.para===u.id&&!n.leida).length;$('#bell').innerHTML=`Avisos${unread?` <i>${unread}</i>`:''}`;
  const base=h.split('-')[0];$('#nav').innerHTML=NAV.filter(n=>n[2](u.r)).map(([k,l])=>`<a href="#${k}" class="${base===k||(k==='cargas'&&['carga','editar','nueva'].includes(base))?'on':''}">${l}</a>`).join('');
  const id=h.includes('-')?h.slice(h.indexOf('-')+1):null;
- const v={avance:()=>vAvance(u),bandeja:()=>['CE','CI'].includes(u.r)?(u.r==='CE'?vEscolar(u):vAuditoria(u)):vBandeja(u),cargas:()=>vCargas(u),carga:()=>vDetalle(u,id),nueva:()=>vForm(u,null),editar:()=>vForm(u,id),programas:()=>vProgramas(u),escolar:()=>vEscolar(u),auditoria:()=>vAuditoria(u),avisos:()=>vAvisos(u),supuestos:vSupuestos}[base];
+ const v={avance:()=>vAvance(u),generaciones:()=>vGeneraciones(u),bandeja:()=>['CE','CI'].includes(u.r)?(u.r==='CE'?vEscolar(u):vAuditoria(u)):vBandeja(u),cargas:()=>vCargas(u),carga:()=>vDetalle(u,id),nueva:()=>vForm(u,null),editar:()=>vForm(u,id),programas:()=>vProgramas(u),escolar:()=>vEscolar(u),auditoria:()=>vAuditoria(u),avisos:()=>vAvisos(u),supuestos:vSupuestos}[base];
  $('#app').innerHTML=v?v():vBandeja(u);
  if(base==='avisos'&&unread){S.notifs.forEach(n=>{if(n.para===u.id)n.leida=true});save()}}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3200)}
@@ -496,11 +584,11 @@ function modal(html){$('#sheet').innerHTML=`<div class="row" style="justify-cont
 const close=()=>$('#modal').classList.remove('on');
 function done(err,msg){if(err.length){const b=$('#acterr');if(b)b.innerHTML=`<div class="err"><ul>${err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`;return}sla();save();render();toast(msg)}
 function persist(send){readForm();const u=U(S.cur);D.errs=validar(D,send);if(D.errs.length){render();return}
- const t=now();let c;if(D.id){c=byId(D.id);Object.assign(c,{per:D.per,p:D.p,d:PROG[D.p].d,sem:D.sem,gen:D.gen,mat:D.mat.map(m=>({...m})),just:D.just});log(c,u.id,'Edición de propuesta',0,0,'',t)}else c=crear(D,u.id,t);
+ const t=now();let c;if(D.id){c=byId(D.id);Object.assign(c,{per:D.per,p:D.p,d:PROG[D.p].d,g:D.g,sem:D.sem,gen:genLbl(PROG[D.p],D.g),mat:D.mat.map(m=>({...m})),just:D.just});log(c,u.id,'Edición de propuesta',0,0,'',t)}else c=crear(D,u.id,t);
  if(send)enviar(c,u.id,t);D=null;sla();save();location.hash='carga-'+c.id;toast(send?`Propuesta ${c.folio} enviada a revisión de profesores.`:`Propuesta ${c.folio} guardada en Borrador.`)}
 const ACT={
  open:id=>{location.hash='carga-'+id},
- verpos:k=>{F.p=k;F.per='';F.e='';location.hash='cargas'},
+ verpos:k=>{F.gp=k;if(location.hash==='#generaciones')render();else location.hash='generaciones'},
  aprobar:id=>done(aprobar(byId(id),S.cur,$('#obs').value,now()),'Aprobación registrada en bitácora.'),
  rechazar:id=>done(rechazar(byId(id),S.cur,$('#mot').value,+$('#dest').value,now()),'Carga devuelta. Se notificó al responsable.'),
  enviar:id=>done(enviar(byId(id),S.cur,now()),'Propuesta enviada a revisión de profesores.'),
@@ -514,21 +602,22 @@ const ACT={
  precarga:()=>{readForm();fillSem();render()},
  guardar:()=>persist(false),guardarEnviar:()=>persist(true),
  subir:()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value;if(prgOf(k,per,prof))return toast('Ese programa ya existe en el repositorio.');S.prgs.push({k,per,prof,act:new Date(now()).toLocaleDateString('es-MX',{month:'long',year:'numeric'})});log(null,S.cur,'Carga de programa al repositorio',null,null,`${k} · ${PER[per]} · ${U(prof).n}`,now());save();render();toast(`Programa ${k} agregado al repositorio.`)},
+ alterar:()=>{const r=S.audit[Math.floor(S.audit.length*0.6)];r.comentarios=(r.comentarios||'')+' [modificado]';save();render();toast(`Se alteró el registro #${r.id}. La verificación lo detecta.`)},
  reset:()=>{seed();D=null;location.hash='';render();toast('Datos de ejemplo restablecidos.')},
  reloj:()=>{S.off+=24;sla();save();render();toast('Reloj simulado adelantado 24 h. Se evaluaron los recordatorios.')}};
 document.addEventListener('click',e=>{if(e.target===$('#modal'))return close();const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='TR'&&e.target.closest('a,button'))return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.f&&t.tagName==='SELECT'){F[t.dataset.f]=t.value;render();return}
- if(t.id==='f-prog'||t.id==='f-sem'){readForm();if(t.id==='f-prog')D.sem=MAT.find(m=>m.p===D.p).s;fillSem();render();return}
- if(t.closest&&t.closest('#form')&&(t.classList.contains('fr')||t.id==='f-per')){readForm();render();return}
+ if(t.id==='f-gen'||t.id==='f-per'){readForm();if(t.id==='f-per'){const eg=expGens(PROG[D.p],D.per);D.g=eg.find(g=>!S.cargas.some(c=>c.p===D.p&&c.per===D.per&&c.g===g))||eg[0]||'';D.sem=D.g?semOf(D.g,D.per):0}fillSem();render();return}
+ if(t.closest&&t.closest('#form')&&t.classList.contains('fr')){readForm();render();return}
  if(t.id==='cfg-riesgo'){S.cfg.riesgo=Math.max(1,+t.value||1);save();render();return}
  if(t.id==='cfg-rec'||t.id==='cfg-esc'){const v=Math.max(1,+t.value||1);S.cfg[t.id==='cfg-rec'?'rec':'esc']=v;sla();save();render()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName==='INPUT'){F[t.dataset.f]=t.value;const p=t.selectionStart;render();const n=$('#'+t.id);if(n){n.focus();n.setSelectionRange(p,p)}}});
 $('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
 window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==5)seed();else{sla();save()}
+if(!S||S.v!==6)seed();else{sla();save()}
 $('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>{const x=u.r==='ACAD'?ACADS[u.ac].n:u.r==='POSG'?u.p:u.d||u.c||(u.ext?'Externo':'');return`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)}${x?' · '+esc(x):''}</option>`}).join('')}</optgroup>`).join('');
 render();
 }

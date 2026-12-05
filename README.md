@@ -2,7 +2,7 @@
 
 Prototipo navegable para digitalizar la captura, la aprobación multinivel y la consulta de la carga académica semestral de posgrado, que hoy se hace con hojas de cálculo (formato DO-PL-FO-04) y oficios.
 
-Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.3).
+Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.4).
 
 ## Ejecutarlo con Docker
 
@@ -27,14 +27,14 @@ Usa el selector **Ver como** de la parte superior para entrar con cualquiera de 
 
 | Rol | Qué puede hacer |
 | :--- | :--- |
-| Coordinador de Posgrado | Sube programas al repositorio, captura la carga eligiéndolos y la envía al flujo. |
+| Coordinador de Posgrado | Sube programas al repositorio, captura la carga de cada generación activa y la envía al flujo. Consulta el historial de generaciones. |
 | Coordinador de Academia | Uno por área académica; aprueba las materias de su academia antes de que la carga pase a los jefes. |
 | Profesor | Da visto bueno a su materia. |
 | Jefe de Departamento | Aprueba que su profesor imparta la materia asignada. |
 | Secretario de Investigación, Decano | Aprueban por centro académico. |
-| DAP | Panel de avance de los 26 posgrados por fecha de inicio de ciclo, visto bueno final, alertas de inactividad y umbrales (48 y 72 h hábiles). |
+| DAP | Panel de avance de los 26 posgrados contra la fecha límite (3 semanas antes del inicio de clases), historial de generaciones, visto bueno final y alertas de inactividad (48 y 72 h hábiles). |
 | Control Escolar | Consulta las cargas aprobadas y exporta CSV o el formato en PDF. |
-| Control Interno | Bitácora inmutable y tiempos de respuesta por etapa. |
+| Control Interno | Bitácora con sello encadenado, verificación de integridad y tiempos de respuesta por etapa. |
 
 La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que falta definir.
 
@@ -49,7 +49,8 @@ La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que fal
 
 ```
 app/index.html       prototipo completo
-docs/SRS.md          especificación de requerimientos (v1.3)
+docs/SRS.md          especificación de requerimientos (v1.4)
+docs/AUDITORIA.md    estrategia de auditoría (RNF-01)
 Dockerfile           imagen nginx que sirve app/
 nginx.conf           configuración del servidor
 docker-compose.yml   arranque local en el puerto 8080

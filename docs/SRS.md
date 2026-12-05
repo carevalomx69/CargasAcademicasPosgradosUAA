@@ -2,7 +2,7 @@
 ## Sistema de Gestión y Aprobación de Carga Académica de Posgrado (Fase 1 - Piloto)
 
 **Estándar de referencia:** ISO/IEC/IEEE 29148 / IEEE 830  
-**Versión:** 1.3  
+**Versión:** 1.4  
 **Estado:** Borrador para Prototipado (ajustado con la revisión del 5 de diciembre de 2026)  
 
 ---
@@ -39,6 +39,9 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **RN-03 (Inmutabilidad tras aprobación):** Una vez que una carga alcanza el estado `Aprobada`, ningún rol puede modificar su contenido.
 * **RN-04 (Devolución flexible):** Cualquier aprobador en turno puede rechazar la propuesta y devolverla a **cualquier estado previo** de la cadena (incluyendo `Borrador`), registrando obligatoriamente el motivo.
 * **RN-05 (Aprobaciones paralelas):** En `En Revisión - Profesores` cada profesor aprueba solo su materia y la carga avanza cuando todos aprueban. En `En Revisión - Coord. Academia` aprueba el coordinador de cada academia (área académica) a la que pertenecen las materias; la carga avanza cuando todos aprueban. En `En Revisión - Jefes Depto` aprueba el jefe de cada departamento al que pertenecen los profesores de la carga (para un profesor externo, el departamento de la materia según el plan); la carga avanza cuando todos aprueban.
+* **RN-07 (Ciclos y generaciones):** Solo hay ciclos semestrales: enero–junio y agosto–diciembre, con las fechas del calendario académico administrativo. Cada posgrado inicia sus generaciones en uno de los dos semestres. Las maestrías duran 4 semestres y los doctorados 8. En cada ciclo se requiere una carga por generación activa, que indica su semestre.
+* **RN-08 (Fecha límite):** La carga debe estar aprobada 3 semanas antes del inicio de clases de posgrado del ciclo. Si esa fecha cae en día inhábil, se recorre al último día hábil anterior.
+* **RN-09 (Días hábiles):** Los plazos en horas o días hábiles (RF-07, RF-08) descuentan fines de semana, vacaciones y días feriados del calendario académico administrativo.
 * **RN-06 (Programa por profesor y ciclo):** Cada programa de materia del repositorio corresponde a una materia, un ciclo escolar y un profesor.
 
 ---
@@ -99,13 +102,20 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 ### RF-08: Panel de avance de cargas para el DAP
 * **Actor:** DAP (consulta también Control Interno)
 * **Prioridad:** Alta
-* **Entrada:** Catálogo de posgrados con su centro académico, el ciclo escolar próximo y su fecha de inicio (los posgrados no inician ciclo al mismo tiempo: semestral, cuatrimestral, trimestral); estado de las cargas de cada posgrado; umbral de riesgo en días hábiles (parámetro configurable).
-* **Proceso:** El sistema calcula, por posgrado, la etapa de la carga menos avanzada, los días hábiles que faltan para el inicio del ciclo y un estado: `Aprobada`, `A tiempo`, `En riesgo` (faltan días hábiles iguales o menores al umbral y no está aprobada), `Vencida` (el ciclo inició sin carga aprobada) o `Sin carga`. Señala las cargas escaladas por RF-07.
+* **Entrada:** Catálogo de posgrados con su centro académico, tipo (maestría o doctorado), semestre de inicio de generación y frecuencia de nuevas generaciones; calendario académico; estado de las cargas; umbral de riesgo en días hábiles (parámetro configurable).
+* **Proceso:** Para el ciclo seleccionado, el sistema calcula las cargas esperadas de cada posgrado (una por generación activa, RN-07), la etapa de cada una y los días hábiles que faltan para la fecha límite (RN-08). Asigna un estado: `Aprobada`, `A tiempo`, `En riesgo` (faltan días hábiles iguales o menores al umbral y no todas están aprobadas), `Vencida` (pasó la fecha límite) o `Sin carga`. Señala las cargas escaladas por RF-07.
 * **Salida:** Vista ordenada por fecha de inicio de ciclo, con totales por estado, filtros por centro académico y estado, y acceso al detalle de las cargas de cada posgrado.
+
+### RF-09: Historial de generaciones
+* **Actor:** Coordinador de Posgrado (su posgrado), DAP y Control Interno (todos)
+* **Prioridad:** Media
+* **Entrada:** Selección de posgrado.
+* **Proceso:** El sistema reúne las generaciones del posgrado y, por cada ciclo, la carga de cada semestre: aprobada, en flujo, sin capturar o por venir.
+* **Salida:** Matriz generación × ciclo con acceso al detalle de cada carga, incluidas las históricas migradas.
 
 ## 4. Requerimientos No Funcionales (RNF)
 
-* **RNF-01 (Pista de auditoría inmutable):** Toda acción (creación, edición, cambio de estado, aprobación, rechazo, descarga de programa o exportación) debe registrarse en una tabla de auditoría de solo lectura (sin permisos de `UPDATE` o `DELETE` a nivel de aplicación). Debe incluir: `usuario_id`, `rol`, `accion`, `estado_anterior`, `estado_nuevo`, `comentarios`, `fecha_hora_utc` e `ip_origen`.
+* **RNF-01 (Pista de auditoría inmutable):** Toda acción (creación, edición, cambio de estado, aprobación, rechazo, carga o descarga de programa, exportación, recordatorios y escalamientos) debe registrarse en una tabla de auditoría de solo lectura (sin permisos de `UPDATE` o `DELETE` a nivel de aplicación). Debe incluir: `usuario_id`, `rol`, `accion`, `estado_anterior`, `estado_nuevo`, `comentarios`, `fecha_hora_utc` e `ip_origen`. Cada registro guarda además el sello criptográfico (SHA-256) de su contenido encadenado con el del registro anterior, para que cualquier alteración sea detectable. La estrategia completa está en [AUDITORIA.md](AUDITORIA.md).
 * **RNF-02 (Control de acceso basado en roles - RBAC):** El acceso a vistas, acciones y endpoints debe validarse estrictamente según el rol del usuario y la pertenencia a su departamento/facultad.
 * **RNF-03 (Rendimiento):** Las vistas de listado, detalle de carga y descarga de PDFs deben responder en menos de 3 segundos bajo carga normal de cierre semestral.
 * **RNF-04 (Usabilidad para prototipo):** La interfaz debe mostrar claramente una barra de progreso visual indicando en qué etapa de las 7 posibles se encuentra la carga académica y quién es el responsable actual.
@@ -148,7 +158,8 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | **RF-05** | Rechazo flexible | RN-04 | Aprobadores | Permite elegir estado previo y exige motivo |
 | **RF-06** | Consulta Control Escolar | RN-03 | Control Escolar | Exporta CSV/PDF solo de cargas en `Aprobada` |
 | **RF-07** | Recordatorios SLA | - | Sistema / DAP | Genera alerta tras 48h/72h sin actividad |
-| **RF-08** | Panel de avance DAP | RF-07 | DAP, Control Interno | Muestra los 26 posgrados ordenados por inicio de ciclo y marca en riesgo los no aprobados dentro del umbral |
+| **RF-08** | Panel de avance DAP | RN-07, RN-08, RN-09 | DAP, Control Interno | Muestra las cargas esperadas de los 26 posgrados y marca en riesgo los no aprobados dentro del umbral antes de la fecha límite |
+| **RF-09** | Historial de generaciones | RN-07 | Coord. Posgrado, DAP | Muestra cada generación con sus cargas por ciclo |
 
 
 ---
@@ -161,12 +172,13 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | 1.1 | 5 dic 2026 | Nuevo rol Coordinador de Academia, que captura la carga (antes Jefe de Departamento) y aprueba tras los profesores. Aprobación paralela de profesores y de jefes de los departamentos de los profesores (RN-05). Programa por materia, ciclo y profesor (RN-06). Captura y exportación alineadas al formato DO-PL-FO-04. |
 | 1.2 | 5 dic 2026 | Coordinador de Posgrado (captura y envía) y Coordinador de Academia (aprueba tras los profesores) son roles distintos. |
 | 1.3 | 5 dic 2026 | Academias por área académica con aprobación paralela de sus coordinadores. Nuevo RF-08: panel del DAP con el avance de todos los posgrados según la fecha de inicio de su ciclo. Se conservan las alertas de RF-07. |
+| 1.4 | 5 dic 2026 | Solo ciclos semestrales; generaciones que inician en enero o agosto (RN-07). Fecha límite 3 semanas antes del inicio (RN-08) y días hábiles según el calendario académico (RN-09). Nuevo RF-09 (historial de generaciones). RNF-01 con sello encadenado. |
 
 ## 8. Preguntas abiertas
 
-* ¿Con cuántos días de anticipación al inicio del ciclo debe estar aprobada la carga?
-* ¿El cálculo de días hábiles debe usar el calendario escolar oficial (vacaciones y días inhábiles)?
-* ¿Qué tipos de ciclo existen además del semestral?
+* ¿Las tres semanas de RN-08 son naturales (21 días) o hábiles (15 días)?
+* ¿Con qué frecuencia abre generación cada posgrado?
+* ¿Hasta qué año se migra el historial de cargas anteriores?
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
 * ¿El listado de alumnos (ID, nombre y correo) se anexa en el sistema?
