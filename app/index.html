@@ -171,7 +171,7 @@ ul.plain li{margin-bottom:8px}
 <body>
 <header class="top">
   <div class="brand">
-    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.3 · datos de ejemplo</small></div>
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.4 · datos de ejemplo</small></div>
     <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
   </div>
   <nav id="nav"></nav>
@@ -291,7 +291,7 @@ const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n
 const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
 const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-const KEY='cargas-proto-v6';
+const KEY='cargas-proto-v7';
 let S=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now()+S.off*H;
@@ -346,7 +346,7 @@ function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const
  if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
  if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
 function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
-function seed(){S={v:6,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
+function seed(){S={v:7,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
  const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
  const mk=(per,p,g,rows,n,just,h)=>crear({per,p,g,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
  const hist=(per,p,g,profs,n)=>{const sem=semOf(g,per);const ks=MAT.filter(m=>m.p===p&&m.s===sem).map(m=>m.k);const t=pDate(CINI[per])-25*864e5;const c=crear({per,p,g,mat:ks.map((k,i)=>({k,p:profs[i%profs.length],d:deptRow(k,profs[i%profs.length]),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just:''},'sys',t-10*864e5);c.e=OK;c.ap=t;c.hist=true;c.ts=t;log(c,'sys','Carga histórica migrada (DO-PL-FO-04)',0,OK,'Aprobada en el proceso anterior; sin bitácora de firmas',t);return c};
@@ -481,7 +481,7 @@ function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1>
  <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th><th>sello</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td><td class="nw"><code>${esc(a.h.slice(0,8))}</code></td></tr>`).join('')}</tbody></table></div>`}
 function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
-function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.3: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.4: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
  <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
  <li>El Coordinador de Posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
  <li>El Coordinador de Posgrado y el Coordinador de Academia son figuras diferentes. El de Posgrado sube los programas.</li>
@@ -490,7 +490,8 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>El DAP tiene un panel con el avance de todos los posgrados (unos 26).</li>
  <li>Solo hay ciclos semestrales (enero–junio y agosto–diciembre). Cada posgrado inicia sus generaciones en uno de los dos.</li>
  <li>Maestrías: 2 años (4 semestres). Doctorados: 4 años (8 semestres).</li>
- <li>La carga debe estar aprobada 3 semanas antes del inicio de clases.</li>
+ <li>La carga debe estar aprobada 3 semanas (21 días naturales) antes del inicio de clases.</li>
+ <li>Los doctorados abren generación cada año. Algunas maestrías, como la MITC, cada 2 años y otras cada año.</li>
  <li>El Coordinador de Posgrado y el DAP consultan el historial de generaciones.</li>
  <li>Cada profesor da visto bueno solo a su materia; la carga avanza cuando todos lo otorgan.</li>
   <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
@@ -510,8 +511,7 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
- <li>¿Las tres semanas son naturales (21 días) o hábiles (15 días)?</li>
- <li>¿Con qué frecuencia abre generación cada posgrado (cada año, cada dos años)?</li>
+ <li>¿Qué maestrías abren generación cada año y cuáles cada 2 años? En el prototipo la frecuencia es un dato de cada posgrado.</li>
  <li>¿Hasta qué año se migra el historial de cargas anteriores?</li>
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
@@ -522,13 +522,13 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
 const CEN2={CEA:'Centro de Ciencias Económicas y Administrativas',CSH:'Centro de Ciencias Sociales y Humanidades',CS:'Centro de Ciencias de la Salud',CA:'Centro de Ciencias Agropecuarias',CDC:'Centro de Ciencias del Diseño y de la Construcción',CAC:'Centro de las Artes y la Cultura'};
 Object.assign(CEN,CEN2);
 /* [nombre, centro, tipo, generación inicial, frecuencia en años, etapas EJ27 por generación esperada (-1 sin capturar), horas hábiles en la etapa] */
-const SUMP=[['Doctorado en Ciencias Aplicadas y Tecnología','CCB','D','AD23',2,[7,5]],['Maestría en Ciencias con opción en Matemáticas Aplicadas','CCB','M','EJ25',1,[3,-1]],
-['Doctorado en Ciencias de la Ingeniería','CCI','D','EJ23',2,[1,0]],['Maestría en Ingeniería Civil','CCI','M','AD24',1,[7,7]],
-['Maestría en Administración','CEA','M','EJ25',1,[5,2],[80,20]],['Maestría en Impuestos','CEA','M','AD25',2,[0]],['Doctorado en Ciencias Administrativas','CEA','D','AD24',2,[7,7]],['Maestría en Mercadotecnia','CEA','M','EJ26',2,[7]],
-['Maestría en Investigación Educativa','CSH','M','AD25',1,[4,4]],['Doctorado en Estudios Socioculturales','CSH','D','AD24',2,[]],['Maestría en Derecho','CSH','M','EJ26',1,[0,-1]],['Maestría en Psicología','CSH','M','AD25',2,[6]],
+const SUMP=[['Doctorado en Ciencias Aplicadas y Tecnología','CCB','D','AD23',1,[7,5,5,3]],['Maestría en Ciencias con opción en Matemáticas Aplicadas','CCB','M','EJ25',1,[3,-1]],
+['Doctorado en Ciencias de la Ingeniería','CCI','D','EJ23',1,[1,1,0,-1]],['Maestría en Ingeniería Civil','CCI','M','AD24',1,[7,7]],
+['Maestría en Administración','CEA','M','EJ25',1,[5,2],[80,20]],['Maestría en Impuestos','CEA','M','AD25',2,[0]],['Doctorado en Ciencias Administrativas','CEA','D','AD24',1,[7,7,7]],['Maestría en Mercadotecnia','CEA','M','EJ26',2,[7]],
+['Maestría en Investigación Educativa','CSH','M','AD25',1,[4,4]],['Doctorado en Estudios Socioculturales','CSH','D','AD24',1,[]],['Maestría en Derecho','CSH','M','EJ26',1,[0,-1]],['Maestría en Psicología','CSH','M','AD25',2,[6]],
 ['Maestría en Ciencias Biomédicas','CS','M','EJ25',1,[7,7]],['Maestría en Salud Pública','CS','M','AD26',2,[1]],['Doctorado en Ciencias Biológicas','CS','D','EJ24',1,[3,3,2,-1]],['Maestría en Ciencias Farmacéuticas','CS','M','EJ26',1,[3,1]],
-['Maestría en Ciencias Agronómicas y Veterinarias','CA','M','AD25',1,[2,2],[100,90]],['Doctorado en Ciencias Agronómicas y Veterinarias','CA','D','AD23',2,[7,7]],
-['Maestría en Arquitectura','CDC','M','EJ26',2,[4]],['Maestría en Diseño','CDC','M','AD25',1,[1,1]],['Doctorado en Ciencias del Diseño','CDC','D','EJ25',2,[]],
+['Maestría en Ciencias Agronómicas y Veterinarias','CA','M','AD25',1,[2,2],[100,90]],['Doctorado en Ciencias Agronómicas y Veterinarias','CA','D','AD23',1,[7,7,7,7]],
+['Maestría en Arquitectura','CDC','M','EJ26',2,[4]],['Maestría en Diseño','CDC','M','AD25',1,[1,1]],['Doctorado en Ciencias del Diseño','CDC','D','EJ25',1,[]],
 ['Maestría en Arte','CAC','M','EJ26',2,[5]],['Maestría en Estudios de la Cultura','CAC','M','AD26',2,[0]]];
 const sumP=x=>({n:x[0],c:x[1],t:x[2],g0:x[3],f:x[4]});
 const pDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
@@ -617,7 +617,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName
 $('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
 window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==6)seed();else{sla();save()}
+if(!S||S.v!==7)seed();else{sla();save()}
 $('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>{const x=u.r==='ACAD'?ACADS[u.ac].n:u.r==='POSG'?u.p:u.d||u.c||(u.ext?'Externo':'');return`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)}${x?' · '+esc(x):''}</option>`}).join('')}</optgroup>`).join('');
 render();
 }

@@ -39,8 +39,8 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **RN-03 (Inmutabilidad tras aprobación):** Una vez que una carga alcanza el estado `Aprobada`, ningún rol puede modificar su contenido.
 * **RN-04 (Devolución flexible):** Cualquier aprobador en turno puede rechazar la propuesta y devolverla a **cualquier estado previo** de la cadena (incluyendo `Borrador`), registrando obligatoriamente el motivo.
 * **RN-05 (Aprobaciones paralelas):** En `En Revisión - Profesores` cada profesor aprueba solo su materia y la carga avanza cuando todos aprueban. En `En Revisión - Coord. Academia` aprueba el coordinador de cada academia (área académica) a la que pertenecen las materias; la carga avanza cuando todos aprueban. En `En Revisión - Jefes Depto` aprueba el jefe de cada departamento al que pertenecen los profesores de la carga (para un profesor externo, el departamento de la materia según el plan); la carga avanza cuando todos aprueban.
-* **RN-07 (Ciclos y generaciones):** Solo hay ciclos semestrales: enero–junio y agosto–diciembre, con las fechas del calendario académico administrativo. Cada posgrado inicia sus generaciones en uno de los dos semestres. Las maestrías duran 4 semestres y los doctorados 8. En cada ciclo se requiere una carga por generación activa, que indica su semestre.
-* **RN-08 (Fecha límite):** La carga debe estar aprobada 3 semanas antes del inicio de clases de posgrado del ciclo. Si esa fecha cae en día inhábil, se recorre al último día hábil anterior.
+* **RN-07 (Ciclos y generaciones):** Solo hay ciclos semestrales: enero–junio y agosto–diciembre, con las fechas del calendario académico administrativo. Cada posgrado inicia sus generaciones en uno de los dos semestres. Las maestrías duran 4 semestres y los doctorados 8. Los doctorados abren generación cada año; las maestrías cada año o cada 2 años, según el posgrado (dato de su catálogo). En cada ciclo se requiere una carga por generación activa, que indica su semestre.
+* **RN-08 (Fecha límite):** La carga debe estar aprobada 3 semanas (21 días naturales) antes del inicio de clases de posgrado del ciclo. Si esa fecha cae en día inhábil, se recorre al último día hábil anterior.
 * **RN-09 (Días hábiles):** Los plazos en horas o días hábiles (RF-07, RF-08) descuentan fines de semana, vacaciones y días feriados del calendario académico administrativo.
 * **RN-06 (Programa por profesor y ciclo):** Cada programa de materia del repositorio corresponde a una materia, un ciclo escolar y un profesor.
 
@@ -173,11 +173,11 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | 1.2 | 5 dic 2026 | Coordinador de Posgrado (captura y envía) y Coordinador de Academia (aprueba tras los profesores) son roles distintos. |
 | 1.3 | 5 dic 2026 | Academias por área académica con aprobación paralela de sus coordinadores. Nuevo RF-08: panel del DAP con el avance de todos los posgrados según la fecha de inicio de su ciclo. Se conservan las alertas de RF-07. |
 | 1.4 | 5 dic 2026 | Solo ciclos semestrales; generaciones que inician en enero o agosto (RN-07). Fecha límite 3 semanas antes del inicio (RN-08) y días hábiles según el calendario académico (RN-09). Nuevo RF-09 (historial de generaciones). RNF-01 con sello encadenado. |
+| 1.4.1 | 5 dic 2026 | Confirmado: 21 días naturales en RN-08; doctorados con ingreso anual y maestrías anual o bienal. |
 
 ## 8. Preguntas abiertas
 
-* ¿Las tres semanas de RN-08 son naturales (21 días) o hábiles (15 días)?
-* ¿Con qué frecuencia abre generación cada posgrado?
+* ¿Qué maestrías abren generación cada año y cuáles cada 2 años?
 * ¿Hasta qué año se migra el historial de cargas anteriores?
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
