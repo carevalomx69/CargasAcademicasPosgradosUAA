@@ -2,7 +2,7 @@
 
 Prototipo navegable para digitalizar la captura, la aprobación multinivel y la consulta de la carga académica semestral de posgrado, que hoy se hace con hojas de cálculo (formato DO-PL-FO-04) y oficios.
 
-Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.1).
+Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.2).
 
 ## Ejecutarlo con Docker
 
@@ -27,7 +27,8 @@ Usa el selector **Ver como** de la parte superior para entrar con cualquiera de 
 
 | Rol | Qué puede hacer |
 | :--- | :--- |
-| Coordinador de Academia | Captura la carga eligiendo programas del repositorio, la envía al flujo y la aprueba tras los profesores. Sube programas. |
+| Coordinador de Posgrado | Sube programas al repositorio, captura la carga eligiéndolos y la envía al flujo. |
+| Coordinador de Academia | Aprueba la carga de los profesores antes de que pase a los jefes. |
 | Profesor | Da visto bueno a su materia. |
 | Jefe de Departamento | Aprueba que su profesor imparta la materia asignada. |
 | Secretario de Investigación, Decano | Aprueban por centro académico. |
@@ -48,7 +49,7 @@ La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que fal
 
 ```
 app/index.html       prototipo completo
-docs/SRS.md          especificación de requerimientos (v1.1)
+docs/SRS.md          especificación de requerimientos (v1.2)
 Dockerfile           imagen nginx que sirve app/
 nginx.conf           configuración del servidor
 docker-compose.yml   arranque local en el puerto 8080

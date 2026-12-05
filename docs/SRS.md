@@ -2,7 +2,7 @@
 ## Sistema de Gestión y Aprobación de Carga Académica de Posgrado (Fase 1 - Piloto)
 
 **Estándar de referencia:** ISO/IEC/IEEE 29148 / IEEE 830  
-**Versión:** 1.1  
+**Versión:** 1.2  
 **Estado:** Borrador para Prototipado (ajustado con la revisión del 5 de diciembre de 2026)  
 
 ---
@@ -19,7 +19,8 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 
 | Rol | Responsabilidad Principal |
 | :--- | :--- |
-| **Coordinador de Academia (posgrado)** | Gestiona el posgrado por delegación del centro académico. Captura la propuesta de carga seleccionando programas del repositorio y aprueba la carga de los profesores antes de enviarla a los jefes de departamento. |
+| **Coordinador de Posgrado** | Gestiona el posgrado por delegación del centro académico. Sube los programas al repositorio, captura la propuesta de carga seleccionando programas y la envía al flujo de aprobación. |
+| **Coordinador de Academia** | Figura distinta del Coordinador de Posgrado. Aprueba la carga de los profesores antes de que pase a los jefes de departamento. |
 | **Profesor** | Revisa y otorga visto bueno a la asignación de su materia. |
 | **Jefe de Departamento** | Aprueba que el profesor de su departamento imparta la materia asignada por el coordinador. Una carga puede requerir a varios jefes. |
 | **Secretario de Investigación** | Evalúa y aprueba la pertinencia académica/investigación de la carga. |
@@ -45,7 +46,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 ## 3. Requerimientos Funcionales (Estándar IPO)
 
 ### RF-01: Creación y edición de propuesta de carga académica
-* **Actor:** Coordinador de Academia (posgrado)
+* **Actor:** Coordinador de Posgrado
 * **Prioridad:** Alta
 * **Entrada:** Datos del formato DO-PL-FO-04: nombre del posgrado, ciclo escolar, semestre y generación; por cada materia, el programa del repositorio (que define materia y profesor), idioma, función, si es tutoral y número de alumnos; justificación (si aplica excepción a RN-01).
 * **Proceso:** El sistema valida que los campos obligatorios estén completos, verifica la regla **RN-01** y almacena la propuesta asociada al posgrado. Determina los departamentos que deben aprobar a partir de los profesores (RN-05).
@@ -56,10 +57,10 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **Prioridad:** Media
 * **Entrada:** Selección de materia o filtro por semestre/programa de posgrado.
 * **Proceso:** El sistema consulta el repositorio documental y recupera la versión vigente del programa analítico de la materia.
-* **Salida:** Visualización en línea o descarga del archivo en formato PDF. El Coordinador puede subir programas nuevos al repositorio.
+* **Salida:** Visualización en línea o descarga del archivo en formato PDF. El Coordinador de Posgrado puede subir programas nuevos al repositorio.
 
 ### RF-03: Envío de propuesta a flujo de aprobación
-* **Actor:** Coordinador de Academia (posgrado)
+* **Actor:** Coordinador de Posgrado
 * **Prioridad:** Alta
 * **Entrada:** Solicitud de envío sobre una carga académica en estado `Borrador`.
 * **Proceso:** El sistema verifica que la propuesta tenga al menos una materia asignada, cambia su estado a `En Revisión - Profesores`, bloquea la edición directa y genera notificaciones.
@@ -108,7 +109,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Borrador : RF-01 (Coordinador captura)
+    [*] --> Borrador : RF-01 (Coord. Posgrado captura)
     Borrador --> Rev_Profesores : RF-03 (Envía a flujo)
     state "En Revisión - Profesores (paralelo)" as Rev_Profesores
     state "En Revisión - Coord. Academia" as Rev_Coord
@@ -133,9 +134,9 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 
 | ID | Requerimiento | Regla Asociada | Actor(es) | Criterio de Verificación |
 | :--- | :--- | :--- | :--- | :--- |
-| **RF-01** | Creación de carga | RN-01, RN-06 | Coordinador | Guarda 4 materias y 4 profesores en `Borrador` |
+| **RF-01** | Creación de carga | RN-01, RN-06 | Coord. Posgrado | Guarda 4 materias y 4 profesores en `Borrador` |
 | **RF-02** | Repositorio de programas | - | Todos / DAP | Descarga correcta del PDF de cada materia |
-| **RF-03** | Envío a flujo | RN-02 | Coordinador | Cambia estado a `En Revisión - Profesores` |
+| **RF-03** | Envío a flujo | RN-02 | Coord. Posgrado | Cambia estado a `En Revisión - Profesores` |
 | **RF-04** | Aprobación secuencial | RN-02, RN-03, RN-05 | Cadena de mando | Avanza paso a paso hasta `Aprobada` y bloquea |
 | **RF-05** | Rechazo flexible | RN-04 | Aprobadores | Permite elegir estado previo y exige motivo |
 | **RF-06** | Consulta Control Escolar | RN-03 | Control Escolar | Exporta CSV/PDF solo de cargas en `Aprobada` |
@@ -150,10 +151,12 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | :--- | :--- | :--- |
 | 1.0 | 2026 | Versión inicial ordenada con IA a partir de la experiencia del proceso. |
 | 1.1 | 5 dic 2026 | Nuevo rol Coordinador de Academia, que captura la carga (antes Jefe de Departamento) y aprueba tras los profesores. Aprobación paralela de profesores y de jefes de los departamentos de los profesores (RN-05). Programa por materia, ciclo y profesor (RN-06). Captura y exportación alineadas al formato DO-PL-FO-04. |
+| 1.2 | 5 dic 2026 | Coordinador de Posgrado (captura y envía) y Coordinador de Academia (aprueba tras los profesores) son roles distintos. |
 
 ## 8. Preguntas abiertas
 
-* ¿El Coordinador del posgrado y el Coordinador de Academia son la misma persona?
+* ¿Hay un Coordinador de Academia por posgrado, o uno por área académica (podría haber varios en una carga)?
+* ¿Quién sube los programas al repositorio: el Coordinador de Posgrado o cada profesor?
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
 * ¿El listado de alumnos (ID, nombre y correo) se anexa en el sistema?

@@ -137,7 +137,7 @@ ul.plain li{margin-bottom:8px}
 <body>
 <header class="top">
   <div class="brand">
-    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2 · datos de ejemplo</small></div>
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.1 · datos de ejemplo</small></div>
     <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
   </div>
   <nav id="nav"></nav>
@@ -153,7 +153,7 @@ const H=3600e3;
 const EST=['Borrador','En Revisión - Profesores','En Revisión - Coord. Academia','En Revisión - Jefes Depto','En Revisión - Sec. Investigación','En Revisión - Decano','En Revisión - DAP','Aprobada'];
 const ESC=['Borrador','Profesores','Coord. Academia','Jefes Depto','Sec. Investigación','Decano','DAP','Aprobada'];
 const OK=7;
-const ROL={JEFE:'Jefe de Departamento',ACAD:'Coordinador de Academia (posgrado)',PROF:'Profesor',SEC:'Secretario de Investigación',DEC:'Decano',DAP:'DAP',CE:'Control Escolar',CI:'Control Interno',SYS:'Sistema'};
+const ROL={JEFE:'Jefe de Departamento',POSG:'Coordinador de Posgrado',ACAD:'Coordinador de Academia',PROF:'Profesor',SEC:'Secretario de Investigación',DEC:'Decano',DAP:'DAP',CE:'Control Escolar',CI:'Control Interno',SYS:'Sistema'};
 const CEN={CCB:'Centro de Ciencias Básicas',CCI:'Centro de Ciencias de la Ingeniería'};
 const DEP={SI:{n:'Sistemas de Información',c:'CCB'},SE:{n:'Sistemas Electrónicos',c:'CCB'},CC:{n:'Ciencias de la Computación',c:'CCB'},IQ:{n:'Ingeniería Química',c:'CCI'}};
 const PROG={MITC:{n:'Maestría en Informática y Tecnologías Computacionales',d:'SI',y:2024},MCC:{n:'Maestría en Ciencias de la Computación',d:'CC',y:2022},MIQ:{n:'Maestría en Ingeniería Química',d:'IQ',y:2021}};
@@ -161,6 +161,7 @@ const PER={AD26:'Agosto–diciembre 2026',EJ27:'Enero–junio 2027',AD27:'Agosto
 const SEMN=['','Primero','Segundo','Tercero','Cuarto'];
 const FUNC=['Grupal (curricular)','Dirección de tesis / seminario','Vinculada con trabajos de grado (optativa)'];
 const USERS=[['j1','Dra. Mónica Salazar Ortega','JEFE','SI'],['j2','Dr. Raúl Esparza Medina','JEFE','SE'],['j3','Dra. Carmen Olvera Ruiz','JEFE','CC'],['j4','Dr. Óscar Villalobos Peña','JEFE','IQ'],
+['c1','Dra. Beatriz Morales Peña','POSG','SI',null,{p:'MITC'}],['c2','Dr. Arturo Cervantes Díaz','POSG','CC',null,{p:'MCC'}],['c3','Dra. Paola Guerrero Silva','POSG','IQ',null,{p:'MIQ'}],
 ['a1','Dr. Felipe Andrade Luna','ACAD','SI',null,{p:'MITC'}],['a2','Dra. Irma Castañeda Gil','ACAD','CC',null,{p:'MCC'}],['a3','Dr. Héctor Lozano Rivas','ACAD','IQ',null,{p:'MIQ'}],
 ['p1','Dr. Ramiro Estrada León','PROF','SI',null,{cat:'PTC · NAB · SNII II'}],['p2','Dra. Elena Sáenz Ortiz','PROF','SI',null,{cat:'PTC · NAB · SNII I'}],['p3','Dr. Hugo Navarro Gil','PROF','SI',null,{cat:'PTC · NAB · SNII I'}],['p4','Mtra. Patricia Lozano Vera','PROF','SI',null,{cat:'PTP'}],
 ['p5','Dr. Martín Ochoa Salas','PROF','SE',null,{cat:'PTC · NAB · SNII I'}],['p6','Dra. Sofía Cárdenas Lugo','PROF','SE',null,{cat:'PTC · NAB'}],
@@ -217,7 +218,7 @@ const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n
 const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
 const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-const KEY='cargas-proto-v3';
+const KEY='cargas-proto-v4';
 let S=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now()+S.off*H;
@@ -230,13 +231,13 @@ const profsOf=c=>[...new Set(c.mat.map(m=>m.p).filter(Boolean))];
 const deptsOf=c=>[...new Set(c.mat.map(m=>m.d).filter(Boolean))];
 const jefeOf=d=>USERS.find(u=>u.r==='JEFE'&&u.d===d);
 const cenOf=c=>DEP[PROG[c.p].d].c;
-const coordOf=p=>USERS.find(u=>u.r==='ACAD'&&u.p===p);
+const coordOf=p=>USERS.find(u=>u.r==='POSG'&&u.p===p);
 const deptRow=(k,p)=>(p&&U(p).d)||M(k).d;
 function resp(c){switch(c.e){case 0:return[coordOf(c.p).id];case 1:return profsOf(c).filter(p=>!c.vbp[p]);case 2:return USERS.filter(u=>u.r==='ACAD'&&u.p===c.p).map(u=>u.id);
  case 3:return deptsOf(c).filter(d=>!c.vbj[d]).map(d=>jefeOf(d).id);case 4:return USERS.filter(u=>u.r==='SEC'&&u.c===cenOf(c)).map(u=>u.id);case 5:return USERS.filter(u=>u.r==='DEC'&&u.c===cenOf(c)).map(u=>u.id);case 6:return USERS.filter(u=>u.r==='DAP').map(u=>u.id);default:return[]}}
 const canAct=(u,c)=>c.e>=1&&c.e<OK&&resp(c).includes(u.id);
-const canEdit=(u,c)=>c.e===0&&u.r==='ACAD'&&u.p===c.p;
-function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'ACAD':return c.p===u.p;case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
+const canEdit=(u,c)=>c.e===0&&u.r==='POSG'&&u.p===c.p;
+function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'POSG':return c.p===u.p;case 'ACAD':return c.p===u.p&&c.e>=1;case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
 function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(send&&!x.gen.trim())e.push('Indique la generación.');
  if(send&&!x.mat.length)e.push('La propuesta debe tener al menos una materia asignada (RF-03).');
  x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`)});
@@ -249,7 +250,7 @@ function avisos(x){const w=[];const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.leng
  rows.filter(m=>m.d&&m.d!==M(m.k).d).forEach(m=>w.push(`${m.k} es interdepartamental: la materia es de ${DEP[M(m.k).d].n} según el plan y la aprueba el jefe de ${DEP[m.d].n}, departamento del profesor.`));return w}
 function crear(x,uid,t){const c={id:'c'+(++S.seq),folio:`CA-${x.per}-${x.p}-S${x.sem}`,per:x.per,p:x.p,d:PROG[x.p].d,sem:x.sem,gen:x.gen,mat:x.mat.map(m=>({...m})),just:x.just||'',e:0,vbp:{},vbj:{},ts:t,sla:{},cr:t};
  if(S.cargas.some(o=>o.folio===c.folio))c.folio+='-'+(S.cargas.filter(o=>o.folio.startsWith(c.folio)).length+1);S.cargas.push(c);log(c,uid,'Creación de propuesta',null,0,'',t);return c}
-function enviar(c,uid,t){if(!canEdit(U(uid),c))return['Solo el Coordinador del posgrado puede enviar la carga.'];const err=validar(c,true);if(err.length)return err;
+function enviar(c,uid,t){if(!canEdit(U(uid),c))return['Solo el Coordinador de Posgrado puede enviar la carga.'];const err=validar(c,true);if(err.length)return err;
  c.e=1;c.vbp={};c.vbj={};c.ts=t;c.sla={};log(c,uid,'Envío a flujo de aprobación',0,1,'',t);
  notify(profsOf(c),`Carga ${c.folio}: revise su asignación`,`Se le asignó en la carga ${c.folio} (${PROG[c.p].n}, ${PER[c.per]}). Ingrese para otorgar el visto bueno a su materia.`,c,t);return[]}
 function aprobar(c,uid,com,t){if(!canAct(U(uid),c))return['No le corresponde actuar en el estado actual (RN-02).'];const ei=c.e;
@@ -265,23 +266,23 @@ function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const
  if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
  if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
 function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
-function seed(){S={v:3,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72},cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
+function seed(){S={v:4,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72},cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
  const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
  const mk=(per,p,sem,gen,rows,n,just,h)=>crear({per,p,sem,gen,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
  const A=mk('AD26','MITC',2,'2026-2028',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],11,'',900);
- flow(A,[['e','a1',890],['a','p7',884],['a','p1',880],['a','p4',876],['a','p2',870],['a','a1',860],['a','j1',850],['a','j3',845],['a','s1',830],['a','d1',815],['a','dap1',800,'Programas verificados en repositorio.']]);
+ flow(A,[['e','c1',890],['a','p7',884],['a','p1',880],['a','p4',876],['a','p2',870],['a','a1',860],['a','j1',850],['a','j3',845],['a','s1',830],['a','d1',815],['a','dap1',800,'Programas verificados en repositorio.']]);
  const B=mk('EJ27','MITC',1,'2027-2029',[['MITC-101','p1'],['MITC-102','p2'],['MITC-103','p5'],['MITC-104','p3']],9,'',220);
- flow(B,[['e','a1',210],['a','p1',205],['a','p2',200],['a','p5',196,'De acuerdo con el periodo del 16 de marzo al 8 de abril.'],['a','p3',190],['a','a1',170,'Carga revisada por la academia.'],['a','j1',150],['a','j2',120,'Visto bueno para MITC-103 (Sistemas Electrónicos).'],['a','s1',90,'Pertinente con las LGAC del posgrado.'],['a','d1',10]]);
+ flow(B,[['e','c1',210],['a','p1',205],['a','p2',200],['a','p5',196,'De acuerdo con el periodo del 16 de marzo al 8 de abril.'],['a','p3',190],['a','a1',170,'Carga revisada por la academia.'],['a','j1',150],['a','j2',120,'Visto bueno para MITC-103 (Sistemas Electrónicos).'],['a','s1',90,'Pertinente con las LGAC del posgrado.'],['a','d1',10]]);
  const C=mk('EJ27','MCC',1,'2027-2029',[['MCC-101','p7'],['MCC-102','p8'],['MCC-103','x1'],['MCC-104','p7']],8,'',40);
- flow(C,[['e','a2',24],['a','p8',12,'Sin observaciones.']]);
+ flow(C,[['e','c2',24],['a','p8',12,'Sin observaciones.']]);
  const I=mk('EJ27','MCC',2,'2026-2028',[['MCC-201','p8'],['MCC-202','p6'],['MCC-203','p9'],['MCC-204','p7']],7,'',130);
- flow(I,[['e','a2',120],['a','p8',115],['a','p6',112],['a','p9',110],['a','p7',105],['a','a2',56],['a','j3',52]]);
+ flow(I,[['e','c2',120],['a','p8',115],['a','p6',112],['a','p9',110],['a','p7',105],['a','a2',56],['a','j3',52]]);
  const Hh=mk('EJ27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','p11'],['MIQ-103','p12'],['MIQ-104','p13']],6,'',200);
- flow(Hh,[['e','a3',190],['a','p10',185],['a','p11',182],['a','p12',180],['a','p13',176],['a','a3',160],['a','j4',140],['a','s2',96,'Sin observaciones.']]);
+ flow(Hh,[['e','c3',190],['a','p10',185],['a','p11',182],['a','p12',180],['a','p13',176],['a','a3',160],['a','j4',140],['a','s2',96,'Sin observaciones.']]);
  const E=mk('EJ27','MIQ',2,'2026-2028',[['MIQ-201','p11'],['MIQ-202','p12'],['MIQ-203','p10'],['MIQ-204','p13']],6,'',160);
- flow(E,[['e','a3',150],['a','p11',145],['a','p12',142],['a','p10',140],['a','p13',138],['a','a3',120],['a','j4',110],['a','s2',90],['a','d2',70],['r','dap1',30,'Falta el programa de MIQ-203 Matemáticas Aplicadas para Enero–junio 2027. Anexarlo al repositorio y reenviar.',0]]);
+ flow(E,[['e','c3',150],['a','p11',145],['a','p12',142],['a','p10',140],['a','p13',138],['a','a3',120],['a','j4',110],['a','s2',90],['a','d2',70],['r','dap1',30,'Falta el programa de MIQ-203 Matemáticas Aplicadas para Enero–junio 2027. Anexarlo al repositorio y reenviar.',0]]);
  const F2=mk('AD27','MITC',2,'2027-2029',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],9,'',60);
- flow(F2,[['e','a1',50],['a','p7',40],['a','p1',35],['a','p4',30],['a','p2',20]]);
+ flow(F2,[['e','c1',50],['a','p7',40],['a','p1',35],['a','p4',30],['a','p2',20]]);
  mk('AD27','MIQ',1,'2027-2029',[['MIQ-101','p10'],['MIQ-102','']],6,'',3);
  sla();save()}
 
@@ -297,10 +298,10 @@ const card=c=>`<a class="card" href="#carga-${esc(c.id)}"><div class="k">${esc(c
 function table(list){if(!list.length)return'<p class="m">No hay cargas que coincidan.</p>';return`<table class="stack"><thead><tr><th>Folio</th><th>Posgrado y semestre</th><th>Ciclo</th><th>Estado</th><th>Responsable actual</th><th class="num">Tiempo en estado</th></tr></thead><tbody>${list.map(c=>`<tr class="go" data-act="open" data-id="${esc(c.id)}"><td class="nw"><a href="#carga-${esc(c.id)}">${esc(c.folio)}</a></td><td>${esc(progLbl(c))}</td><td class="nw">${esc(PER[c.per])}</td><td>${pill(c)}</td><td>${esc(respTxt(c))}</td><td class="num">${slaTag(c)||'<span class="m">—</span>'}</td></tr>`).join('')}</tbody></table>`}
 const sel=(id,opts,v,f,cls)=>`<select id="${id}"${f?` data-f="${f}"`:''}${cls?` class="${cls}"`:''}>${opts.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
 const warnBox=w=>w.length?`<div class="wbox"><b>Alertas para revisión</b><ul>${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
-const userDesc=u=>u.r==='ACAD'?`Academia de ${PROG[u.p].n}`:u.d?`Depto. de ${DEP[u.d].n}`:u.c?CEN[u.c]:u.ext||'';
+const userDesc=u=>u.r==='POSG'?PROG[u.p].n:u.r==='ACAD'?`Academia de ${PROG[u.p].n}`:u.d?`Depto. de ${DEP[u.d].n}`:u.c?CEN[u.c]:u.ext||'';
 
 function vBandeja(u){const vis=S.cargas.filter(c=>visible(u,c));const mine=vis.filter(c=>canAct(u,c)||canEdit(u,c));const rest=vis.filter(c=>!mine.includes(c));
- let h=`<div class="head"><div><h1>Bandeja de ${esc(u.n)}</h1><p class="sub">${esc(ROL[u.r])} · ${esc(userDesc(u))}</p></div>${u.r==='ACAD'?'<a class="btn pri" href="#nueva">Nueva propuesta de carga</a>':''}</div>`;
+ let h=`<div class="head"><div><h1>Bandeja de ${esc(u.n)}</h1><p class="sub">${esc(ROL[u.r])} · ${esc(userDesc(u))}</p></div>${u.r==='POSG'?'<a class="btn pri" href="#nueva">Nueva propuesta de carga</a>':''}</div>`;
  h+=`<h2>Pendientes de su acción (${mine.length})</h2>`+(mine.length?`<div class="cards">${mine.map(card).join('')}</div>`:'<p class="info">No tiene cargas pendientes de acción.</p>');
  if(u.r==='DAP')h+=slaPanel();
  h+=`<h2>Seguimiento</h2>`+table(rest);return h}
@@ -310,7 +311,7 @@ function slaPanel(){const act=S.cargas.filter(c=>c.e>=1&&c.e<OK).map(c=>[c,bh(c.
  <div class="row"><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button><span class="m">${S.off?`Reloj simulado adelantado ${S.off} h.`:'Reloj en tiempo real.'} Horas hábiles: lunes a viernes.</span></div></div>`}
 function vCargas(u){const vis=S.cargas.filter(c=>visible(u,c));
  const q=(F.q||'').toLowerCase();const list=vis.filter(c=>(!F.per||c.per===F.per)&&(!F.p||c.p===F.p)&&(F.e==null||F.e===''||c.e===+F.e)&&(!q||(c.folio+progLbl(c)+respTxt(c)).toLowerCase().includes(q))).sort((a,b)=>a.e-b.e||a.folio.localeCompare(b.folio));
- return`<div class="head"><div><h1>Cargas académicas</h1><p class="sub">${vis.length} cargas visibles para su rol (RNF-02).</p></div>${u.r==='ACAD'?'<a class="btn pri" href="#nueva">Nueva propuesta</a>':''}</div>
+ return`<div class="head"><div><h1>Cargas académicas</h1><p class="sub">${vis.length} cargas visibles para su rol (RNF-02).</p></div>${u.r==='POSG'?'<a class="btn pri" href="#nueva">Nueva propuesta</a>':''}</div>
  <div class="filters">${sel('fl-per',[['','Todos los ciclos'],...Object.entries(PER)],F.per||'','per')}${sel('fl-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.p||'','p')}${sel('fl-e',[['','Todos los estados'],...EST.map((e,i)=>[i,e])],F.e??'','e')}<input id="fl-q" data-f="q" placeholder="Buscar folio, posgrado o responsable" value="${esc(F.q||'')}"></div>${table(list)}`}
 function vDetalle(u,id){const c=byId(id);if(!c||!visible(u,c))return`<h1>Sin acceso</h1><p class="info">Su rol no tiene acceso a esta carga (RNF-02). Cambie de usuario en “Ver como”.</p>`;
  const sl=seals(c);const np=profsOf(c).length,nd=deptsOf(c).length;
@@ -328,14 +329,14 @@ function vDetalle(u,id){const c=byId(id);if(!c||!visible(u,c))return`<h1>Sin acc
  else if(c.e===OK)act=`<h2>Carga aprobada</h2><p>El contenido está bloqueado y ningún rol puede modificarlo (RN-03). Aprobada el ${esc(fmt(c.ap))}.</p>`;
  else act=`<h2>Consulta</h2><p>Responsable en turno: <b>${esc(respTxt(c))}</b>.</p><p class="m">Su rol tiene acceso de solo lectura en esta etapa.</p>`;
  const ev=S.audit.filter(a=>a.carga===c.id).sort((a,b)=>b.t-a.t);
- return`<p class="m"><a href="#cargas">Cargas</a> / ${esc(c.folio)}</p><div class="head"><div><h1>${esc(progLbl(c))}</h1><p class="sub">${esc(c.folio)} · ${esc(PER[c.per])} · Generación ${esc(c.gen)} · Coordinador: ${esc(coordOf(c.p).n)} · ${esc(CEN[cenOf(c)])}</p></div>${pill(c)}</div>
+ return`<p class="m"><a href="#cargas">Cargas</a> / ${esc(c.folio)}</p><div class="head"><div><h1>${esc(progLbl(c))}</h1><p class="sub">${esc(c.folio)} · ${esc(PER[c.per])} · Generación ${esc(c.gen)} · Coord. de posgrado: ${esc(coordOf(c.p).n)} · ${esc(CEN[cenOf(c)])}</p></div>${pill(c)}</div>
  <div class="slip" role="list" aria-label="Hoja de turno">${slip}</div>
  <div class="panel"><h2>Materias de la carga (${c.mat.length})</h2><div class="scroll"><table class="stack"><thead><tr><th>Materia</th><th>Profesor</th><th>Departamento</th><th>Idioma y función</th><th class="num">Alumnos</th><th>Programa</th><th>Visto bueno</th></tr></thead><tbody>${rows}</tbody></table></div>
  ${c.just?`<h3>Justificación de excepción (RN-01)</h3><p>${esc(c.just)}</p>`:c.mat.length!==4?'<p class="sla rec">Excepción a RN-01 sin justificación.</p>':''}${warnBox(avisos(c))}</div>
  <div class="grid"><div><div class="panel"><h2>Jefes de departamento que aprueban</h2><ul class="plain">${jefes||'<li class="m">Sin materias.</li>'}</ul><p class="m">Uno por cada departamento al que pertenecen los profesores; cada jefe aprueba que su profesor imparta la materia asignada.</p></div>
  <div class="panel"><h2>Bitácora de la carga</h2><ul class="tl">${ev.map(a=>`<li class="${a.eo!=null&&a.ei!=null&&a.eo<a.ei?'rej':a.usuario_id==='sys'?'sys':''}"><b>${esc(a.accion)}</b>${a.ei!=null&&a.eo!==a.ei?` <span class="m">${esc(ESC[a.ei]??'')} → ${esc(ESC[a.eo])}</span>`:''}<div class="m">${esc(U(a.usuario_id).n)} · ${esc(ROL[a.rol])} · ${esc(fmt(a.t))}</div>${a.comentarios?`<div>${esc(a.comentarios)}</div>`:''}</li>`).join('')}</ul></div></div>
  <div class="panel">${act}</div></div>`}
-function vForm(u,id){if(u.r!=='ACAD')return`<h1>Sin acceso</h1><p class="info">Solo el Coordinador del posgrado captura la carga (RF-01).</p>`;
+function vForm(u,id){if(u.r!=='POSG')return`<h1>Sin acceso</h1><p class="info">Solo el Coordinador de Posgrado captura la carga (RF-01).</p>`;
  const h=location.hash;if(!D||D.src!==h){if(id){const c=byId(id);if(!c||!canEdit(u,c))return`<h1>No editable</h1><p class="info">La carga no está en Borrador o no pertenece a su posgrado.</p>`;D={src:h,id,per:c.per,p:c.p,sem:c.sem,gen:c.gen,mat:c.mat.map(m=>({...m})),just:c.just,errs:[]}}else{D={src:h,id:null,per:'AD27',p:u.p,sem:1,gen:'',mat:[],just:'',errs:[]};fillSem()}}
  const sems=[...new Set(MAT.filter(m=>m.p===D.p).map(m=>m.s))];
  const avail=PRGS().filter(x=>M(x.k).p===D.p&&x.per===D.per).sort((a,b)=>a.k.localeCompare(b.k));
@@ -356,7 +357,7 @@ function fillSem(){D.mat=MAT.filter(m=>m.p===D.p&&m.s===D.sem).map(m=>{const ps=
 function readForm(){D.per=$('#f-per').value;D.p=$('#f-prog').value;D.sem=+$('#f-sem').value;D.gen=$('#f-gen').value;D.just=$('#f-just').value;
  D.mat=[...document.querySelectorAll('.mrow2')].map(r=>{const[k,p]=(r.querySelector('.fr').value||'|').split('|');return{k,p,d:k?deptRow(k,p):'',id:r.querySelector('.fi').value,fn:+r.querySelector('.ff').value,n:r.querySelector('.fn').value,tut:r.querySelector('.ft').checked}})}
 function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter(x=>{const m=M(x.k);return(!F.pp||m.p===F.pp)&&(!F.pc||x.per===F.pc)&&(!q||(m.k+m.n+U(x.prof).n).toLowerCase().includes(q))});
- return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02).</p></div></div>${u.r==='ACAD'?upPanel(u):''}
+ return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02).</p></div></div>${u.r==='POSG'?upPanel(u):''}
  <div class="filters">${sel('fp-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.pp||'','pp')}${sel('fp-c',[['','Todos los ciclos'],...Object.entries(PER)],F.pc||'','pc')}<input id="fp-q" data-f="pq" placeholder="Buscar materia o profesor" value="${esc(F.pq||'')}"></div>
  <table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th class="num">Sem.</th><th>Ciclo</th><th>Profesor</th><th>Actualización</th><th></th></tr></thead><tbody>${list.map(x=>{const m=M(x.k);const id=esc(x.k+'|'+x.per+'|'+x.prof);return`<tr><td><b>${esc(m.n)}</b><div class="m">${esc(m.k)}</div></td><td>${esc(PROG[m.p].n)}</td><td class="num">${m.s}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td class="nw">${esc(x.act)}</td><td class="nw"><button class="btn sm" data-act="prog" data-id="${id}">Ver</button> <button class="btn sm" data-act="pdf" data-id="${id}">PDF</button></td></tr>`}).join('')}</tbody></table>
  <p class="m">Las cuatro materias del primer semestre de la MITC toman su encabezado, objetivo y unidades de los programas de ejemplo que compartiste; el resto es ilustrativo.</p>`}
@@ -380,7 +381,7 @@ function vEscolar(u){if(!['CE','DAP','CI'].includes(u.r))return`<h1>Sin acceso</
  <details style="margin-top:16px"><summary>Ver texto CSV</summary><pre>${esc(csv())}</pre></details><p class="m">En el prototipo la descarga de archivos está deshabilitada: el CSV se copia al portapapeles y el formato se muestra como vista previa. Cada exportación queda en la bitácora.</p>`}
 function fmtDoc(c){const s=seals(c);return`<div class="doc"><p class="m">DO-PL-FO-04 · Carga académica · vista previa generada ${esc(fmt(now()))}</p><table class="ph"><tbody><tr><th>Nombre del posgrado</th><td>${esc(PROG[c.p].n)}</td></tr><tr><th>Ciclo escolar</th><td>${esc(PER[c.per])}</td></tr><tr><th>Semestre</th><td>${esc(SEMN[c.sem])} · Generación ${esc(c.gen)}</td></tr></tbody></table>
  <div class="scroll" style="margin-top:12px"><table class="fmt"><thead><tr><th>Nombre completo de la materia</th><th>Idioma</th><th>Centro académico</th><th>Departamento</th><th>Función</th><th>Profesor que imparte</th><th>Tutoral</th><th>No. alumnos</th></tr></thead><tbody>${c.mat.map(m=>`<tr><td>${esc(M(m.k).n.toUpperCase())}</td><td>${esc(m.id)}</td><td>${esc(CEN[DEP[m.d].c])}</td><td>${esc(DEP[m.d].n)}</td><td>${esc(FUNC[m.fn])}</td><td>${esc(profTxt(m.p))}</td><td>${m.tut?'SÍ':'NO'}</td><td class="num">${esc(m.n)}</td></tr>`).join('')}</tbody></table></div>
- <h3>Firmas electrónicas</h3><ul class="plain"><li>Coordinador de academia: ${s[2]?esc(U(s[2].u).n+' · '+fmtD(s[2].t)):'—'}</li>${Object.entries(c.vbj).map(([d,v])=>`<li>Jefe del Depto. de ${esc(DEP[d].n)}: ${esc(U(v.u).n)} · ${esc(fmtD(v.t))}</li>`).join('')}${[4,5,6].map(i=>`<li>${ESC[i]}: ${s[i]?esc(U(s[i].u).n+' · '+fmtD(s[i].t)):'—'}</li>`).join('')}</ul></div>`}
+ <h3>Firmas electrónicas</h3><ul class="plain"><li>Coordinador de posgrado (captura): ${esc(coordOf(c.p).n)}</li><li>Coordinador de academia: ${s[2]?esc(U(s[2].u).n+' · '+fmtD(s[2].t)):'—'}</li>${Object.entries(c.vbj).map(([d,v])=>`<li>Jefe del Depto. de ${esc(DEP[d].n)}: ${esc(U(v.u).n)} · ${esc(fmtD(v.t))}</li>`).join('')}${[4,5,6].map(i=>`<li>${ESC[i]}: ${s[i]?esc(U(s[i].u).n+' · '+fmtD(s[i].t)):'—'}</li>`).join('')}</ul></div>`}
 function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1><p class="info">Vista exclusiva de Control Interno y DAP.</p>`;
  const dur={},enter={};for(let i=1;i<OK;i++)dur[i]=[];[...S.audit].sort((a,b)=>a.t-b.t).forEach(a=>{if(a.eo==null||a.eo===a.ei)return;const k=a.carga;enter[k]=enter[k]||{};if(a.ei>=1&&enter[k][a.ei]!=null)dur[a.ei].push(bh(enter[k][a.ei],a.t));enter[k][a.eo]=a.t});
  const avg=Object.keys(dur).map(i=>[+i,dur[i].length?dur[i].reduce((x,y)=>x+y,0)/dur[i].length:0,dur[i].length]);const mx=Math.max(1,...avg.map(x=>x[1]));
@@ -393,16 +394,17 @@ function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1>
  <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td></tr>`).join('')}</tbody></table></div>`}
 function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
-function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.1: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
  <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
- <li>El Coordinador del posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
+ <li>El Coordinador de Posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
+ <li>El Coordinador de Posgrado y el Coordinador de Academia son figuras diferentes.</li>
  <li>Cada profesor da visto bueno solo a su materia; la carga avanza cuando todos lo otorgan.</li>
  <li>El Coordinador de Academia aprueba la carga de los profesores antes de los jefes de departamento.</li>
  <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
  <li>Un programa corresponde a un profesor y a un solo ciclo.</li>
  <li>Horas hábiles: lunes a viernes.</li></ul></div>
  <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
- <li>El Coordinador que captura es el mismo Coordinador de Academia que aprueba después de los profesores; hay uno por posgrado.</li>
+ <li>Hay un Coordinador de Posgrado y un Coordinador de Academia por posgrado. El de Posgrado también sube los programas al repositorio.</li>
  <li>El jefe que aprueba es el del departamento del profesor; para un profesor externo, el del departamento de la materia según el plan.</li>
  <li>Los jefes aprueban en paralelo; si uno rechaza, se borran los vistos buenos de los jefes.</li>
  <li>Secretario de Investigación y Decano actúan por centro académico; DAP es único.</li>
@@ -410,7 +412,8 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
- <li>¿El Coordinador del posgrado y el Coordinador de Academia son la misma persona?</li>
+ <li>¿Hay un Coordinador de Academia por posgrado, o uno por área académica (podría haber varios en una carga)?</li>
+ <li>¿Quién sube los programas al repositorio: el Coordinador de Posgrado o cada profesor?</li>
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
  <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li></ul>
@@ -461,8 +464,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName
 $('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
 window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==3)seed();else{sla();save()}
-$('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)} · ${esc(u.r==='ACAD'?u.p:u.d||u.c||(u.ext?'Externo':''))}</option>`).join('')}</optgroup>`).join('');
+if(!S||S.v!==4)seed();else{sla();save()}
+$('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)} · ${esc(u.r==='ACAD'||u.r==='POSG'?u.p:u.d||u.c||(u.ext?'Externo':''))}</option>`).join('')}</optgroup>`).join('');
 render();
 }
 </script>
