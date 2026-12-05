@@ -2,7 +2,7 @@
 ## Sistema de Gestión y Aprobación de Carga Académica de Posgrado (Fase 1 - Piloto)
 
 **Estándar de referencia:** ISO/IEC/IEEE 29148 / IEEE 830  
-**Versión:** 1.2  
+**Versión:** 1.3  
 **Estado:** Borrador para Prototipado (ajustado con la revisión del 5 de diciembre de 2026)  
 
 ---
@@ -20,12 +20,12 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 | Rol | Responsabilidad Principal |
 | :--- | :--- |
 | **Coordinador de Posgrado** | Gestiona el posgrado por delegación del centro académico. Sube los programas al repositorio, captura la propuesta de carga seleccionando programas y la envía al flujo de aprobación. |
-| **Coordinador de Academia** | Figura distinta del Coordinador de Posgrado. Aprueba la carga de los profesores antes de que pase a los jefes de departamento. |
+| **Coordinador de Academia** | Figura distinta del Coordinador de Posgrado. Hay una academia por área académica, con un solo coordinador, dentro de un departamento. Aprueba las materias de su academia antes de que la carga pase a los jefes de departamento. |
 | **Profesor** | Revisa y otorga visto bueno a la asignación de su materia. |
 | **Jefe de Departamento** | Aprueba que el profesor de su departamento imparta la materia asignada por el coordinador. Una carga puede requerir a varios jefes. |
 | **Secretario de Investigación** | Evalúa y aprueba la pertinencia académica/investigación de la carga. |
 | **Decano** | Otorga la aprobación directiva de la facultad/unidad. |
-| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso, verifica programas en el repositorio y otorga el visto bueno administrativo final. |
+| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso de todos los posgrados de la institución (alrededor de 26), verifica programas en el repositorio y otorga el visto bueno administrativo final. |
 | **Control Escolar** | Consulta cargas en estado `Aprobada` y exporta reportes para captura en su sistema. |
 | **Control Interno (Auditoría)** | Consulta de solo lectura de la bitácora histórica y tiempos de respuesta. |
 
@@ -38,7 +38,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
   `Borrador` → `En Revisión - Profesores` → `En Revisión - Coord. Academia` → `En Revisión - Jefes Depto` → `En Revisión - Sec. Investigación` → `En Revisión - Decano` → `En Revisión - DAP` → `Aprobada`.
 * **RN-03 (Inmutabilidad tras aprobación):** Una vez que una carga alcanza el estado `Aprobada`, ningún rol puede modificar su contenido.
 * **RN-04 (Devolución flexible):** Cualquier aprobador en turno puede rechazar la propuesta y devolverla a **cualquier estado previo** de la cadena (incluyendo `Borrador`), registrando obligatoriamente el motivo.
-* **RN-05 (Aprobaciones paralelas):** En `En Revisión - Profesores` cada profesor aprueba solo su materia y la carga avanza cuando todos aprueban. En `En Revisión - Jefes Depto` aprueba el jefe de cada departamento al que pertenecen los profesores de la carga (para un profesor externo, el departamento de la materia según el plan); la carga avanza cuando todos aprueban.
+* **RN-05 (Aprobaciones paralelas):** En `En Revisión - Profesores` cada profesor aprueba solo su materia y la carga avanza cuando todos aprueban. En `En Revisión - Coord. Academia` aprueba el coordinador de cada academia (área académica) a la que pertenecen las materias; la carga avanza cuando todos aprueban. En `En Revisión - Jefes Depto` aprueba el jefe de cada departamento al que pertenecen los profesores de la carga (para un profesor externo, el departamento de la materia según el plan); la carga avanza cuando todos aprueban.
 * **RN-06 (Programa por profesor y ciclo):** Cada programa de materia del repositorio corresponde a una materia, un ciclo escolar y un profesor.
 
 ---
@@ -96,6 +96,13 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 
 ---
 
+### RF-08: Panel de avance de cargas para el DAP
+* **Actor:** DAP (consulta también Control Interno)
+* **Prioridad:** Alta
+* **Entrada:** Catálogo de posgrados con su centro académico, el ciclo escolar próximo y su fecha de inicio (los posgrados no inician ciclo al mismo tiempo: semestral, cuatrimestral, trimestral); estado de las cargas de cada posgrado; umbral de riesgo en días hábiles (parámetro configurable).
+* **Proceso:** El sistema calcula, por posgrado, la etapa de la carga menos avanzada, los días hábiles que faltan para el inicio del ciclo y un estado: `Aprobada`, `A tiempo`, `En riesgo` (faltan días hábiles iguales o menores al umbral y no está aprobada), `Vencida` (el ciclo inició sin carga aprobada) o `Sin carga`. Señala las cargas escaladas por RF-07.
+* **Salida:** Vista ordenada por fecha de inicio de ciclo, con totales por estado, filtros por centro académico y estado, y acceso al detalle de las cargas de cada posgrado.
+
 ## 4. Requerimientos No Funcionales (RNF)
 
 * **RNF-01 (Pista de auditoría inmutable):** Toda acción (creación, edición, cambio de estado, aprobación, rechazo, descarga de programa o exportación) debe registrarse en una tabla de auditoría de solo lectura (sin permisos de `UPDATE` o `DELETE` a nivel de aplicación). Debe incluir: `usuario_id`, `rol`, `accion`, `estado_anterior`, `estado_nuevo`, `comentarios`, `fecha_hora_utc` e `ip_origen`.
@@ -112,13 +119,13 @@ stateDiagram-v2
     [*] --> Borrador : RF-01 (Coord. Posgrado captura)
     Borrador --> Rev_Profesores : RF-03 (Envía a flujo)
     state "En Revisión - Profesores (paralelo)" as Rev_Profesores
-    state "En Revisión - Coord. Academia" as Rev_Coord
+    state "En Revisión - Coord. Academia (paralelo)" as Rev_Coord
     state "En Revisión - Jefes Depto (paralelo)" as Rev_Jefes
     state "En Revisión - Sec. Investigación" as Rev_Secretario
     state "En Revisión - Decano" as Rev_Decano
     state "En Revisión - DAP" as Rev_DAP
     Rev_Profesores --> Rev_Coord : Todos aprueban (RF-04)
-    Rev_Coord --> Rev_Jefes : Aprueba (RF-04)
+    Rev_Coord --> Rev_Jefes : Todas las academias aprueban (RF-04)
     Rev_Jefes --> Rev_Secretario : Todos aprueban (RF-04)
     Rev_Secretario --> Rev_Decano : Aprueba (RF-04)
     Rev_Decano --> Rev_DAP : Aprueba (RF-04)
@@ -141,6 +148,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | **RF-05** | Rechazo flexible | RN-04 | Aprobadores | Permite elegir estado previo y exige motivo |
 | **RF-06** | Consulta Control Escolar | RN-03 | Control Escolar | Exporta CSV/PDF solo de cargas en `Aprobada` |
 | **RF-07** | Recordatorios SLA | - | Sistema / DAP | Genera alerta tras 48h/72h sin actividad |
+| **RF-08** | Panel de avance DAP | RF-07 | DAP, Control Interno | Muestra los 26 posgrados ordenados por inicio de ciclo y marca en riesgo los no aprobados dentro del umbral |
 
 
 ---
@@ -152,11 +160,13 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | 1.0 | 2026 | Versión inicial ordenada con IA a partir de la experiencia del proceso. |
 | 1.1 | 5 dic 2026 | Nuevo rol Coordinador de Academia, que captura la carga (antes Jefe de Departamento) y aprueba tras los profesores. Aprobación paralela de profesores y de jefes de los departamentos de los profesores (RN-05). Programa por materia, ciclo y profesor (RN-06). Captura y exportación alineadas al formato DO-PL-FO-04. |
 | 1.2 | 5 dic 2026 | Coordinador de Posgrado (captura y envía) y Coordinador de Academia (aprueba tras los profesores) son roles distintos. |
+| 1.3 | 5 dic 2026 | Academias por área académica con aprobación paralela de sus coordinadores. Nuevo RF-08: panel del DAP con el avance de todos los posgrados según la fecha de inicio de su ciclo. Se conservan las alertas de RF-07. |
 
 ## 8. Preguntas abiertas
 
-* ¿Hay un Coordinador de Academia por posgrado, o uno por área académica (podría haber varios en una carga)?
-* ¿Quién sube los programas al repositorio: el Coordinador de Posgrado o cada profesor?
+* ¿Con cuántos días de anticipación al inicio del ciclo debe estar aprobada la carga?
+* ¿El cálculo de días hábiles debe usar el calendario escolar oficial (vacaciones y días inhábiles)?
+* ¿Qué tipos de ciclo existen además del semestral?
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
 * ¿El listado de alumnos (ID, nombre y correo) se anexa en el sistema?
