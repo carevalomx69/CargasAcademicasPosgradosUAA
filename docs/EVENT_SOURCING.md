@@ -54,6 +54,8 @@ Lo que el prototipo **sí** tiene de event sourcing:
 | `ProgramaCorregido` | Coord. de Posgrado | nueva versión del archivo tras un rechazo |
 | `FormatoProgramaAprobado` | DAP (RF-10) | versión, lista de verificación marcada |
 | `FormatoProgramaRechazado` | DAP (RF-10) | versión, observaciones obligatorias |
+| `SubidaRechazadaPorFormatoObsoleto` | Sistema (RF-10) | archivo, pie de página leído, formato vigente |
+| `FormatoVigenteActualizado` | DAP (RF-11) | código, actualización anterior y nueva, emisión |
 | `ProgramaDescargado` / `ExportacionRealizada` | Cualquier rol | qué y en qué formato |
 
 Los nombres van en pasado y en lenguaje del proceso, no de la base de datos: `CargaDevuelta`, no `UpdateEstado`.

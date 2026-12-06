@@ -2,7 +2,7 @@
 ## Sistema de Gestión y Aprobación de Carga Académica de Posgrado (Fase 1 - Piloto)
 
 **Estándar de referencia:** ISO/IEC/IEEE 29148 / IEEE 830  
-**Versión:** 1.5  
+**Versión:** 1.6  
 **Estado:** Borrador para Prototipado (ajustado con la revisión del 6 de diciembre de 2026)  
 
 ---
@@ -25,7 +25,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 | **Jefe de Departamento** | Aprueba que el profesor de su departamento imparta la materia asignada por el coordinador. Una carga puede requerir a varios jefes. |
 | **Secretario de Investigación** | Evalúa y aprueba la pertinencia académica/investigación de la carga. |
 | **Decano** | Otorga la aprobación directiva de la facultad/unidad. |
-| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso de todos los posgrados de la institución (alrededor de 26), revisa que cada programa subido al repositorio use el formato vigente (no su contenido académico, RF-10) y otorga el visto bueno administrativo final. |
+| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso de todos los posgrados de la institución (alrededor de 26), mantiene el catálogo de formatos vigentes (RF-11), revisa que cada programa subido al repositorio use el formato vigente (no su contenido académico, RF-10) y otorga el visto bueno administrativo final. |
 | **Control Escolar** | Consulta cargas en estado `Aprobada` y exporta reportes para captura en su sistema. |
 | **Control Interno (Auditoría)** | Consulta de solo lectura de la bitácora histórica y tiempos de respuesta. |
 
@@ -43,7 +43,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **RN-08 (Fecha límite):** La carga debe estar aprobada 3 semanas (21 días naturales) antes del inicio de clases de posgrado del ciclo. Si esa fecha cae en día inhábil, se recorre al último día hábil anterior.
 * **RN-09 (Días hábiles):** Los plazos en horas o días hábiles (RF-07, RF-08) descuentan fines de semana, vacaciones y días feriados del calendario académico administrativo.
 * **RN-06 (Programa por profesor y ciclo):** Cada programa de materia del repositorio corresponde a una materia, un ciclo escolar y un profesor.
-* **RN-10 (Formato vigente de programas):** Todo programa subido al repositorio queda `En revisión de formato` hasta que el DAP lo aprueba. El DAP revisa solo el formato (plantilla vigente, encabezado completo, secciones requeridas y datos de identificación); el contenido académico es responsabilidad de los profesores. La carga solo puede enviarse cuando todos sus programas tienen el formato aprobado (confirmado el 6 de diciembre de 2026); el DAP vuelve a verificarlo antes del visto bueno final.
+* **RN-10 (Formato vigente de programas):** Todo programa subido al repositorio queda `En revisión de formato` hasta que el DAP lo aprueba. El formato vigente se identifica por el pie de página del archivo Word (código, actualización y emisión del Sistema de Gestión de Calidad); a diciembre de 2026 es `DO-DR-FO-20`, actualización 01, emisión 14/04/2026. El sistema no acepta un archivo cuyo pie de página trae una actualización anterior. El DAP revisa solo el formato (pie de página vigente, encabezado completo, secciones requeridas y datos de identificación); el contenido académico es responsabilidad de los profesores. La carga solo puede enviarse cuando todos sus programas tienen el formato aprobado (confirmado el 6 de diciembre de 2026); el DAP vuelve a verificarlo antes del visto bueno final.
 
 ---
 
@@ -118,8 +118,15 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **Actor:** DAP (revisa); Coordinador de Posgrado (sube y corrige)
 * **Prioridad:** Alta
 * **Entrada:** Programa subido o corregido por el Coordinador de Posgrado (materia, ciclo, profesor y archivo). Lista de verificación de formato y observaciones del DAP.
-* **Proceso:** Al subir un programa, el sistema lo registra con estado `En revisión de formato` y versión 1, y notifica al DAP. El DAP marca la lista de verificación de formato (plantilla vigente, encabezado completo, secciones requeridas, datos de identificación) y aprueba, o rechaza con observaciones obligatorias. Si rechaza, el sistema notifica al Coordinador de Posgrado, que sube una versión corregida (v2, v3…); la nueva versión vuelve a revisión y se notifica de nuevo al DAP. El DAP no revisa el contenido académico. El tiempo en revisión se mide en horas hábiles (RN-09).
+* **Proceso:** Al subir un programa, el sistema lee el pie de página del archivo Word y lo compara con el catálogo de RF-11. Si trae una actualización anterior, rechaza la subida en el acto, indica cuál es el formato vigente y lo registra en bitácora. Si no reconoce el pie de página (por ejemplo, un PDF), acepta el archivo y lo señala al DAP para verificarlo a mano. Si es vigente, lo registra con estado `En revisión de formato` y versión 1, y notifica al DAP. El DAP marca la lista de verificación de formato (plantilla vigente, encabezado completo, secciones requeridas, datos de identificación) y aprueba, o rechaza con observaciones obligatorias. Si rechaza, el sistema notifica al Coordinador de Posgrado, que sube una versión corregida (v2, v3…); la nueva versión vuelve a revisión y se notifica de nuevo al DAP. El DAP no revisa el contenido académico. El tiempo en revisión se mide en horas hábiles (RN-09).
 * **Salida:** Estado de formato del programa (`En revisión de formato`, `Formato aprobado` o `Formato rechazado`) visible en el repositorio y en el detalle de la carga; notificaciones al DAP y al Coordinador; registro en bitácora de cada subida, corrección, aprobación y rechazo.
+
+### RF-11: Catálogo de formatos vigentes
+* **Actor:** DAP (administra); todos los roles (consultan)
+* **Prioridad:** Alta
+* **Entrada:** Código del formato, nombre, número de actualización y fecha de emisión, como se publican en el Sistema de Gestión de Calidad (SGC).
+* **Proceso:** El sistema guarda el historial de actualizaciones de cada formato y marca una sola como vigente. Cuando el DAP registra una nueva actualización, la anterior pasa a obsoleta, el sistema notifica a todos los Coordinadores de Posgrado (con el número de programas de su posgrado que tienen la actualización anterior) y, desde ese momento, RF-10 rechaza los archivos con la actualización anterior. Los programas ya aprobados conservan su validez *(supuesto por confirmar)*.
+* **Salida:** Tabla de formatos con su estado (vigente u obsoleto desde cierta fecha) y el número de programas del repositorio en cada actualización, visible para todos; avisos a coordinadores; registro en bitácora. Resuelve que el aviso de cambio del SGC no siempre llega a los coordinadores y que el repositorio del SGC no siempre está disponible.
 
 ## 4. Requerimientos No Funcionales (RNF)
 
@@ -169,6 +176,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | **RF-08** | Panel de avance DAP | RN-07, RN-08, RN-09 | DAP, Control Interno | Muestra las cargas esperadas de los 26 posgrados y marca en riesgo los no aprobados dentro del umbral antes de la fecha límite |
 | **RF-09** | Historial de generaciones | RN-07 | Coord. Posgrado, DAP | Muestra cada generación con sus cargas por ciclo |
 | **RF-10** | Revisión de formato de programas | RN-06, RN-10 | DAP, Coord. Posgrado | Notifica al DAP al subir un programa; el rechazo exige observaciones; la carga solo se envía con todos sus formatos aprobados |
+| **RF-11** | Catálogo de formatos vigentes | RN-10 | DAP, Coord. Posgrado | Al publicar una actualización avisa a los coordinadores y rechaza en el acto un archivo con la actualización anterior |
 
 
 ---
@@ -184,6 +192,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | 1.4 | 5 dic 2026 | Solo ciclos semestrales; generaciones que inician en enero o agosto (RN-07). Fecha límite 3 semanas antes del inicio (RN-08) y días hábiles según el calendario académico (RN-09). Nuevo RF-09 (historial de generaciones). RNF-01 con sello encadenado. |
 | 1.4.1 | 5 dic 2026 | Confirmado: 21 días naturales en RN-08; doctorados con ingreso anual y maestrías anual o bienal. |
 | 1.5 | 6 dic 2026 | Nuevo RF-10 y RN-10: el DAP revisa el formato (no el contenido) de cada programa subido; ajustes en RF-02, RF-03, RF-04 y RNF-01. Confirmado: la carga se envía solo con todos los formatos aprobados. |
+| 1.6 | 6 dic 2026 | Formato vigente DO-DR-FO-20 act. 01 (pie de página del Word). Nuevo RF-11: catálogo de formatos vigentes administrado por el DAP, con aviso a coordinadores. RF-10 detecta el formato por el pie de página y rechaza en el acto uno obsoleto. |
 
 ## 8. Preguntas abiertas
 
@@ -192,4 +201,5 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
 * ¿El listado de alumnos (ID, nombre y correo) se anexa en el sistema?
-* ¿Cuál es la clave y versión del formato vigente de programa, y qué puntos exactos revisa el DAP?
+* Cuando cambia el formato, ¿los programas ya aprobados para ciclos que no han empezado deben rehacerse, o siguen válidos?
+* ¿Se aceptan programas en PDF, o solo Word (para poder leer el pie de página)?
