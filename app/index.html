@@ -175,7 +175,7 @@ ul.plain li{margin-bottom:8px}
 <body>
 <header class="top">
   <div class="brand">
-    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.6 · datos de ejemplo</small></div>
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.7 · datos de ejemplo</small></div>
     <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
   </div>
   <nav id="nav"></nav>
@@ -295,7 +295,7 @@ const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n
 const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
 const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-const KEY='cargas-proto-v9';
+const KEY='cargas-proto-v10';
 let S=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now()+S.off*H;
@@ -315,20 +315,48 @@ const pieTxt=p=>p?`${p.cod} · Actualización ${p.act} · Emisión ${p.em}`:'sin
 function clasPie(p){if(!p)return'desc';const v=fVig();if(p.cod===v.cod&&p.act===v.act)return'vig';return S.fmts.some(f=>f.cod===p.cod&&f.act===p.act)?'obs':'desc'}
 const PIEL={vig:'Formato vigente',obs:'Formato obsoleto',desc:'Formato no identificado'};
 const pieTag=x=>`<span class="ft ${x.pcl==='vig'?'':x.pcl==='obs'?'rech':'rev'}">${PIEL[x.pcl]}</span>`;
-/* Lee el pie de página de un .docx en el navegador (ZIP + XML), sin enviar el archivo a ningún lado */
-async function leerPie(file){if(!/\.docx$/i.test(file.name))return null;
- try{const b=new Uint8Array(await file.arrayBuffer()),dv=new DataView(b.buffer),td=new TextDecoder();let e=b.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)return null;
- let n=dv.getUint16(e+10,true),o=dv.getUint32(e+16,true),txt='';
- for(let i=0;i<n;i++){const m=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),kl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);const name=td.decode(b.subarray(o+46,o+46+nl));o+=46+nl+xl+kl;
-  if(!/^word\/footer\d*\.xml$/.test(name))continue;const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let raw=b.subarray(ds,ds+cs);
-  if(m===8)raw=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-  txt+=[...td.decode(raw).matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)].map(x=>x[1]).join('')}
- const z=txt.replace(/\s+/g,''),cod=z.match(/C(?:ó|o)digo:([A-Z]{2}-[A-Z]{2}-[A-Z]{2}-\d+)/i),act=z.match(/Actualizaci(?:ó|o)n:(\d+)/i),em=z.match(/Emisi(?:ó|o)n:(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+/* Lee el pie de página de un programa en PDF dentro del navegador, sin enviar el archivo a ningún lado.
+   Extrae el texto del PDF (streams Flate, fuentes con ToUnicode, object streams) y busca Código, Actualización y Emisión. */
+async function pdfTexto(buf){const b=new Uint8Array(buf);const L=s=>{let r='';for(let i=0;i<s.length;i+=8192)r+=String.fromCharCode.apply(null,s.subarray(i,i+8192));return r};
+ const inflate=async u=>{for(const f of['deflate','deflate-raw']){try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream(f))).arrayBuffer())}catch(_){}}return null};
+ const raw=L(b),O={},S={};
+ const re=/(\d+)\s+(\d+)\s+obj\b/g;let m;
+ while(m=re.exec(raw)){const id=+m[1],st=re.lastIndex;const end=raw.indexOf('endobj',st);if(end<0)break;let body=raw.slice(st,end);const si=body.search(/stream\r?\n/);
+  if(si>=0){const dict=body.slice(0,si);const ds=st+si+body.slice(si).match(/stream\r?\n/)[0].length;let es=raw.lastIndexOf('endstream',end);while(es>ds&&(b[es-1]===10||b[es-1]===13))es--;const ln=dict.match(/\/Length\s+(\d+)(\s+\d+\s+R)?/);if(ln&&!ln[2]&&ds+ +ln[1]<=es)es=ds+ +ln[1];let data=b.subarray(ds,es);
+   if(/\/FlateDecode/.test(dict))data=await inflate(data);O[id]=dict;if(data)S[id]=data}else O[id]=body;re.lastIndex=end+6}
+ for(const id of Object.keys(O))if(/\/Type\s*\/ObjStm/.test(O[id])&&S[id]){const t=L(S[id]),n=+O[id].match(/\/N\s+(\d+)/)[1],f=+O[id].match(/\/First\s+(\d+)/)[1];const h=t.slice(0,f).trim().split(/\s+/).map(Number);
+  for(let i=0;i<n;i++){const a=f+h[2*i+1],z=i+1<n?f+h[2*i+3]:t.length;if(!(h[2*i] in O))O[h[2*i]]=t.slice(a,z)}}
+ const ref=(d,k)=>{const r=d&&d.match(new RegExp('/'+k+'\\s+(\\d+)\\s+\\d+\\s+R'));return r?+r[1]:null};
+ const cmaps={};const cmapOf=fid=>{if(fid in cmaps)return cmaps[fid];const tu=ref(O[fid],'ToUnicode');let mp=null,w=2;
+  if(tu&&S[tu]){mp={};const t=L(S[tu]);const cs=t.match(/begincodespacerange\s*<([0-9a-fA-F]+)>/);if(cs)w=cs[1].length/2;
+   const hx=h=>{let s='';for(let i=0;i<h.length;i+=4)s+=String.fromCharCode(parseInt(h.substr(i,4),16));return s};
+   for(const blk of t.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))for(const x of blk[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g))mp[parseInt(x[1],16)]=hx(x[2]);
+   for(const blk of t.matchAll(/beginbfrange([\s\S]*?)endbfrange/g))for(const x of blk[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<[0-9a-fA-F]+>|\[[^\]]*\])/g)){const a=parseInt(x[1],16),z=parseInt(x[2],16);
+    if(x[3][0]==='<'){const base=x[3].slice(1,-1);const v0=parseInt(base.slice(-4),16),pre=base.slice(0,-4);for(let c=a;c<=z;c++)mp[c]=hx(pre)+String.fromCharCode(v0+c-a)}else{const ls=[...x[3].matchAll(/<([0-9a-fA-F]+)>/g)];ls.forEach((y,i)=>mp[a+i]=hx(y[1]))}}}
+  return cmaps[fid]={mp,w}};
+ const dictOf=v=>{if(!v)return'';const r=v.match(/^\s*(\d+)\s+\d+\s+R/);return r?O[+r[1]]||'':v};
+ const fontsOf=res=>{const fm={};const fd=res.match(/\/Font\s*(<<(?:[^<>]|<<[^<>]*>>)*>>|\d+\s+\d+\s+R)/);if(!fd)return fm;const d=dictOf(fd[1]);for(const x of d.matchAll(/\/([^\s\/<>\[\]()]+)\s+(\d+)\s+\d+\s+R/g))fm[x[1]]=+x[2];return fm};
+ const resOf=pid=>{let d=O[pid];while(d){const r=d.match(/\/Resources\s*(<<(?:[^<>]|<<(?:[^<>]|<<[^<>]*>>)*>>)*>>|\d+\s+\d+\s+R)/);if(r)return dictOf(r[1]);const p=ref(d,'Parent');d=p?O[p]:null}return''};
+ const dec=(bytes,fm)=>{if(fm.mp){let s='';for(let i=0;i+fm.w<=bytes.length;i+=fm.w){let c=0;for(let j=0;j<fm.w;j++)c=c*256+bytes[i+j];s+=fm.mp[c]??''}return s}return String.fromCharCode(...bytes)};
+ const lit=s=>{const o=[];for(let i=0;i<s.length;i++){let c=s[i];if(c==='\\'){c=s[++i];const e={n:10,r:13,t:9,b:8,f:12}[c];if(e!=null)o.push(e);else if(/[0-7]/.test(c)){let q=c;while(q.length<3&&/[0-7]/.test(s[i+1]))q+=s[++i];o.push(parseInt(q,8))}else if(c!=='\n'&&c!=='\r')o.push(c.charCodeAt(0))}else o.push(c.charCodeAt(0)&255)}return o};
+ let out="";
+ for(const pid of Object.keys(O)){if(!/\/Type\s*\/Page(?![s\w])/.test(O[pid]))continue;const fm=fontsOf(resOf(pid));const cr=O[pid].match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/);if(!cr)continue;
+  const ids=[...cr[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(x=>+x[1]);let cur={mp:null,w:1};
+  for(const cid of ids){if(!S[cid])continue;const t=L(S[cid]);
+   for(const k of t.matchAll(/\/([^\s\/<>\[\]()]+)\s+[\d.]+\s+Tf|\[((?:[^\]\\]|\\.)*)\]\s*TJ|<([0-9a-fA-F\s]*)>\s*Tj|\(((?:[^()\\]|\\.)*)\)\s*(?:Tj|'|")|(T\*|Td|TD|ET)\b/g)){
+    if(k[1]){cur=fm[k[1]]?cmapOf(fm[k[1]]):{mp:null,w:1}}
+    else if(k[2]!=null){for(const p of k[2].matchAll(/<([0-9a-fA-F\s]*)>|\(((?:[^()\\]|\\.)*)\)/g)){const by=p[1]!=null?(p[1].replace(/\s/g,'').match(/../g)||[]).map(h=>parseInt(h,16)):lit(p[2]);out+=dec(by,cur)}}
+    else if(k[3]!=null)out+=dec((k[3].replace(/\s/g,'').match(/../g)||[]).map(h=>parseInt(h,16)),cur);
+    else if(k[4]!=null)out+=dec(lit(k[4]),cur);else out+=' '}}}
+ return out}
+const esPDF=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+async function leerPie(file){try{const z=(await pdfTexto(await file.arrayBuffer())).replace(/\s+/g,''),cod=z.match(/C(?:ó|o)digo:([A-Z]{2}-[A-Z]{2}-[A-Z]{2}-\d+)/i),act=z.match(/Actualizaci(?:ó|o)n:(\d+)/i),em=z.match(/Emisi(?:ó|o)n:(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
  if(!cod||!act)return null;return{cod:cod[1].toUpperCase(),act:act[1].padStart(2,'0'),em:em?em[1].padStart(2,'0')+'/'+em[2].padStart(2,'0')+'/'+em[3]:'—'}}catch(_){return null}}
 const simPie=v=>v==='none'?null:pieOf(S.fmts[+v]);
-const simOpts=()=>[...S.fmts.map((f,i)=>[i,`${f.cod} act. ${f.act}${f.vig?' (vigente)':' (anterior)'}`]).reverse(),['none','Sin pie de página (p. ej. PDF)']];
+const simOpts=()=>[...S.fmts.map((f,i)=>[i,`${f.cod} act. ${f.act}${f.vig?' (vigente)':' (anterior)'}`]).reverse(),['none','PDF sin pie de página reconocible (p. ej. escaneado)']];
 const detTxt=p=>{const c=clasPie(p);return`<span class="ft ${c==='vig'?'':c==='obs'?'rech':'rev'}">${PIEL[c]}</span> · ${esc(pieTxt(p))}${c==='obs'?`. No se podrá subir: el vigente es ${esc(pieTxt(pieOf(fVig())))}.`:c==='desc'?'. Se subirá y el DAP lo verificará a mano.':'.'}`};
-async function leerArchivo(fid,sid){const f=$('#'+fid).files[0];return f?{pie:await leerPie(f),arch:f.name}:{pie:simPie($('#'+sid).value),arch:'(sin archivo: pie simulado)'}}
+const NOPDF='Solo se aceptan programas en PDF. El Word es el archivo fuente del coordinador; exporte el programa a PDF y súbalo.';
+async function leerArchivo(fid,sid){const f=$('#'+fid).files[0];if(f&&!esPDF(f))return{bad:1};return f?{pie:await leerPie(f),arch:f.name}:{pie:simPie($('#'+sid).value),arch:'(sin archivo: pie simulado)'}}
 const FCHK=['El pie de página trae el código y la actualización vigentes (el sistema lo detecta; confírmelo a la vista).','Encabezado completo: centro, departamento, plan, clave, semestre, horas HT-HP y créditos, área y eje.','Tiene todas las secciones de la plantilla: objetivo, unidades con horas, evaluación y bibliografía.','Clave, ciclo y profesor coinciden con lo registrado en el repositorio.'];
 const FST={rev:'En revisión de formato',ok:'Formato aprobado',rech:'Formato rechazado'};
 const fTag=x=>x?`<span class="ft ${x.fs}">${FST[x.fs]}${x.ver>1?' · v'+x.ver:''}</span>`:'';
@@ -391,7 +419,7 @@ function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const
  if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
  if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
 function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
-function seed(){S={v:9,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],fmts:FMT0.map(f=>({...f})),prgs:PRGS0.map(x=>({...x,ver:1,pie:pieOf(FMT0[1]),pcl:'vig',arch:(MAT.find(m=>m.k===x.k)?.real?M(x.k).n.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'_'):x.k)+'.docx',fs:'ok',fobs:'',fu:coordOf(M(x.k).p).id,fsub:agoBH(990),frv:{u:'dap1',t:agoBH(960)}}))};
+function seed(){S={v:10,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],fmts:FMT0.map(f=>({...f})),prgs:PRGS0.map(x=>({...x,ver:1,pie:pieOf(FMT0[1]),pcl:'vig',arch:(MAT.find(m=>m.k===x.k)?.real?M(x.k).n.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'_'):x.k)+'.pdf',fs:'ok',fobs:'',fu:coordOf(M(x.k).p).id,fsub:agoBH(990),frv:{u:'dap1',t:agoBH(960)}}))};
  const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
  const mk=(per,p,g,rows,n,just,h)=>crear({per,p,g,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
  const hist=(per,p,g,profs,n)=>{const sem=semOf(g,per);const ks=MAT.filter(m=>m.p===p&&m.s===sem).map(m=>m.k);const t=pDate(CINI[per])-25*864e5;const c=crear({per,p,g,mat:ks.map((k,i)=>({k,p:profs[i%profs.length],d:deptRow(k,profs[i%profs.length]),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just:''},'sys',t-10*864e5);c.e=OK;c.ap=t;c.hist=true;c.ts=t;log(c,'sys','Carga histórica migrada (DO-PL-FO-04)',0,OK,'Aprobada en el proceso anterior; sin bitácora de firmas',t);return c};
@@ -417,9 +445,9 @@ function seed(){S={v:9,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},re
  /* RF-10: revisión de formato de programas por el DAP */
  const px=(k,per,prof)=>prgOf(k,per,prof);
  const P1=pieOf(FMT0[1]),P0=pieOf(FMT0[0]);
- let x=px('MITC-104','EJ27','p3');x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'Falta la sección de evaluación con los porcentajes y la bibliografía complementaria de la plantilla.',agoBH(30));subirPrg('MITC-104','EJ27','p3',P1,'METODOLOGIA_DE_PROYECTOS_DE_CIENCIA_DE_DATOS_Y_ANALITICA.docx','c1',agoBH(6));
- subirPrg('MIQ-303','EJ27','p10',P0,'MIQ-303 Bioprocesos.docx','c3',agoBH(22));subirPrg('MIQ-303','EJ27','p10',P1,'MIQ-303 Bioprocesos (formato 2026).docx','c3',agoBH(20));
- subirPrg('MCC-403','EJ27','x1',null,'MCC-403 Computación Cuántica.pdf','c2',agoBH(26));
+ let x=px('MITC-104','EJ27','p3');x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'Falta la sección de evaluación con los porcentajes y la bibliografía complementaria de la plantilla.',agoBH(30));subirPrg('MITC-104','EJ27','p3',P1,'METODOLOGIA_DE_PROYECTOS_DE_CIENCIA_DE_DATOS_Y_ANALITICA.pdf','c1',agoBH(6));
+ subirPrg('MIQ-303','EJ27','p10',P0,'MIQ-303 Bioprocesos.pdf','c3',agoBH(22));subirPrg('MIQ-303','EJ27','p10',P1,'MIQ-303 Bioprocesos (formato 2026).pdf','c3',agoBH(20));
+ subirPrg('MCC-403','EJ27','x1',null,'MCC-403 Computación Cuántica (escaneado).pdf','c2',agoBH(26));
  x=px('MITC-203','AD27','p4');x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'El encabezado no tiene créditos ni horas HT-HP.',agoBH(12));
  sla();save()}
 
@@ -500,7 +528,7 @@ function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter
  <div class="filters">${sel('fp-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.pp||'','pp')}${sel('fp-c',[['','Todos los ciclos'],...Object.entries(PER)],F.pc||'','pc')}${sel('fp-f',[['','Todos los estados de formato'],...Object.entries(FST)],F.pf||'','pf')}<input id="fp-q" data-f="pq" placeholder="Buscar materia o profesor" value="${esc(F.pq||'')}"></div>
  <table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th class="num">Sem.</th><th>Ciclo</th><th>Profesor</th><th>Actualización</th><th>Formato (RF-10)</th><th></th></tr></thead><tbody>${list.map(x=>{const m=M(x.k);const id=esc(x.k+'|'+x.per+'|'+x.prof);return`<tr><td><b>${esc(m.n)}</b><div class="m">${esc(m.k)}</div></td><td>${esc(PROG[m.p].n)}</td><td class="num">${m.s}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td class="nw">${esc(x.act)}</td><td>${fTag(x)}<div class="m">${x.pie?esc(x.pie.cod+' act. '+x.pie.act):'sin pie'}${x.pcl!=='vig'?' · '+esc(PIEL[x.pcl].toLowerCase()):''}</div>${x.fs==='rech'&&x.fobs?`<div class="m">${esc(x.fobs)}</div>`:''}</td><td class="nw"><button class="btn sm" data-act="prog" data-id="${id}">Ver</button> <button class="btn sm" data-act="pdf" data-id="${id}">PDF</button>${u.r==='DAP'&&x.fs==='rev'?` <button class="btn sm pri" data-act="revfmt" data-id="${id}">Revisar formato</button>`:''}${u.r==='POSG'&&u.p===m.p&&x.fs==='rech'?` <button class="btn sm pri" data-act="corr" data-id="${id}">Subir corrección</button>`:''}</td></tr>`}).join('')}</tbody></table>
  <p class="m">Las cuatro materias del primer semestre de la MITC toman su encabezado, objetivo y unidades de los programas de ejemplo que compartiste; el resto es ilustrativo.</p>`}
-function upPanel(u){const profs=USERS.filter(x=>x.r==='PROF');return`<div class="panel"><h2>Subir programa al repositorio</h2><p>Formato vigente: <b>${esc(pieTxt(pieOf(fVig())))}</b>.</p><p class="m">Adjunte el Word del programa: el sistema lee su pie de página y no acepta un formato obsoleto. El archivo no sale de su navegador. Luego el DAP revisa el formato, no el contenido académico (RF-10, RF-11).</p><div class="filters"><div><label class="f" for="up-k">Materia</label>${sel('up-k',MAT.filter(m=>m.p===u.p).map(m=>[m.k,m.k+' '+m.n]),'')}</div><div><label class="f" for="up-per">Ciclo escolar</label>${sel('up-per',Object.entries(PER),'EJ27')}</div><div><label class="f" for="up-prof">Profesor que la imparte</label>${sel('up-prof',profs.map(x=>[x.id,x.n]),'')}</div><div><label class="f" for="up-file">Archivo del programa (.docx)</label><input type="file" id="up-file" accept=".docx,.pdf"></div><div><label class="f" for="up-sim">Sin archivo: simular pie de página</label>${sel('up-sim',simOpts(),String(S.fmts.indexOf(fVig())))}</div></div><p id="up-det" class="m"></p><div id="up-err"></div><button class="btn pri" data-act="subir">Subir programa</button></div>`}
+function upPanel(u){const profs=USERS.filter(x=>x.r==='PROF');return`<div class="panel"><h2>Subir programa al repositorio</h2><p>Formato vigente: <b>${esc(pieTxt(pieOf(fVig())))}</b>.</p><p class="m">Adjunte el programa en PDF: el sistema lee su pie de página y no acepta un formato obsoleto. El archivo no sale de su navegador. Luego el DAP revisa el formato, no el contenido académico (RF-10, RF-11).</p><div class="filters"><div><label class="f" for="up-k">Materia</label>${sel('up-k',MAT.filter(m=>m.p===u.p).map(m=>[m.k,m.k+' '+m.n]),'')}</div><div><label class="f" for="up-per">Ciclo escolar</label>${sel('up-per',Object.entries(PER),'EJ27')}</div><div><label class="f" for="up-prof">Profesor que la imparte</label>${sel('up-prof',profs.map(x=>[x.id,x.n]),'')}</div><div><label class="f" for="up-file">Archivo del programa (PDF)</label><input type="file" id="up-file" accept=".pdf,application/pdf"></div><div><label class="f" for="up-sim">Sin archivo: simular pie de página</label>${sel('up-sim',simOpts(),String(S.fmts.indexOf(fVig())))}</div></div><p id="up-det" class="m"></p><div id="up-err"></div><button class="btn pri" data-act="subir">Subir programa</button></div>`}
 function catPanel(u){const v=fVig();const cnt=a=>PRGS().filter(x=>x.pie&&x.pie.cod===v.cod&&x.pie.act===a).length;
  return`<div class="panel"><h2>Formatos vigentes (RF-11)</h2><p class="m">Lo mantiene el DAP. Cuando cambia un formato, el sistema avisa a todos los coordinadores de posgrado y deja de aceptar la versión anterior.</p><table class="stack"><thead><tr><th>Código</th><th>Formato</th><th>Actualización</th><th>Emisión</th><th>Estado</th><th class="num">Programas en el repositorio</th></tr></thead><tbody>${[...S.fmts].reverse().map(f=>`<tr><td class="nw"><b>${esc(f.cod)}</b></td><td>${esc(f.nom)}</td><td>${esc(f.act)}</td><td class="nw">${esc(f.em)}</td><td>${f.vig?'<b>Vigente</b>':`<span class="m">Obsoleto desde ${esc(f.hasta)}</span>`}</td><td class="num">${cnt(f.act)}</td></tr>`).join('')}</tbody></table>
  ${u.r==='DAP'?`<details style="margin-top:12px"><summary>Registrar una nueva actualización de ${esc(v.cod)}</summary><div class="filters" style="margin-top:10px"><div><label class="f" for="nf-act">Actualización</label><input id="nf-act" value="${String(+v.act+1).padStart(2,'0')}"></div><div><label class="f" for="nf-em">Emisión</label><input id="nf-em" type="date"></div></div><div id="nf-err"></div><button class="btn pri" data-act="nuevofmt">Publicar y avisar a coordinadores</button></details>`:''}</div>`}
@@ -511,7 +539,7 @@ function revDoc(key){const x=prgBy(key);
  <fieldset style="border:0;padding:0;margin:0"><legend class="f">Lista de verificación de formato (no de contenido)</legend>${FCHK.map((t,i)=>`<label class="chk"><input type="checkbox" class="fchk" id="fchk-${i}"${i===0&&x.pcl==='vig'?' checked':''}> <span>${esc(t)}</span></label>`).join('')}</fieldset>
  <label class="f" for="fobs">Observaciones (obligatorias para rechazar)</label><textarea id="fobs"></textarea>
  <div class="row" style="margin:10px 0 18px"><button class="btn pri" data-act="fmtok" data-id="${esc(key)}">Aprobar formato</button><button class="btn mag" data-act="fmtno" data-id="${esc(key)}">Rechazar y pedir corrección</button></div>${progDoc(key)}`}
-function corrDoc(key){const x=prgBy(key);return`<h2>Subir corrección · ${esc(x.k)}</h2><p>Motivo del rechazo del DAP: <b>${esc(x.fobs)}</b></p><p class="m">Se guarda como versión ${x.ver+1} y el DAP recibe aviso para revisarla. Formato vigente: ${esc(pieTxt(pieOf(fVig())))}.</p><label class="f" for="corr-file">Archivo corregido (.docx)</label><input type="file" id="corr-file" accept=".docx,.pdf"><label class="f" for="corr-sim">Sin archivo: simular pie de página</label>${sel('corr-sim',simOpts(),String(S.fmts.indexOf(fVig())))}<p id="corr-det" class="m"></p><div id="corr-err"></div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="corrsub" data-id="${esc(key)}">Subir versión corregida</button></div>`}
+function corrDoc(key){const x=prgBy(key);return`<h2>Subir corrección · ${esc(x.k)}</h2><p>Motivo del rechazo del DAP: <b>${esc(x.fobs)}</b></p><p class="m">Se guarda como versión ${x.ver+1} y el DAP recibe aviso para revisarla. Formato vigente: ${esc(pieTxt(pieOf(fVig())))}.</p><label class="f" for="corr-file">Archivo corregido (PDF)</label><input type="file" id="corr-file" accept=".pdf,application/pdf"><label class="f" for="corr-sim">Sin archivo: simular pie de página</label>${sel('corr-sim',simOpts(),String(S.fmts.indexOf(fVig())))}<p id="corr-det" class="m"></p><div id="corr-err"></div><div class="row" style="margin-top:10px"><button class="btn pri" data-act="corrsub" data-id="${esc(key)}">Subir versión corregida</button></div>`}
 function progDoc(key){const[k,per,prof]=key.split('|');const m=M(k),x=prgOf(k,per,prof);const tot=m.u.reduce((a,b)=>a+b[1],0);
  const r=(a,b,c,d)=>`<tr><th>${a}</th><td${c==null?' colspan="3"':''}>${esc(b)}</td>${c!=null?`<th>${c}</th><td>${esc(d)}</td>`:''}</tr>`;
  return`<div class="doc"><p class="m">Programa de materia o seminario de posgrado · modalidad presencial o mixta</p><h2>${esc(m.n)}</h2><div class="scroll"><table class="ph"><tbody>
@@ -545,7 +573,7 @@ function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1>
  <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th><th>sello</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td><td class="nw"><code>${esc(a.h.slice(0,8))}</code></td></tr>`).join('')}</tbody></table></div>`}
 function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
-function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.6: revisión de formato por el DAP (RF-10) y catálogo de formatos vigentes con detección del pie de página (RF-11).</p></div></div>
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.7: solo PDF; revisión de formato por el DAP (RF-10) y catálogo de formatos vigentes con detección del pie de página (RF-11).</p></div></div>
  <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
  <li>El Coordinador de Posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
  <li>El Coordinador de Posgrado y el Coordinador de Academia son figuras diferentes. El de Posgrado sube los programas.</li>
@@ -563,6 +591,8 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Horas hábiles: lunes a viernes.</li>
  <li>El DAP revisa que cada programa subido use el formato vigente; no revisa el contenido académico.</li>
  <li>La carga se envía solo cuando todos sus programas tienen el formato aprobado por el DAP. El visto bueno final del DAP vuelve a verificarlo.</li>
+ <li>Los programas aprobados con un formato anterior siguen válidos y no se rehacen; solo las subidas nuevas usan el formato vigente. A futuro podría pedirse actualizarlos todos.</li>
+ <li>El repositorio solo acepta programas en PDF. El Word es el archivo fuente que el coordinador comparte con los profesores.</li>
  <li>Formato vigente de programa: DO-DR-FO-20, actualización 01, emisión 14/04/2026 (la anterior, actualización 00, del 09/01/2025). Los 4 programas de ejemplo ya usan la actualización 01.</li></ul></div>
  <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
  <li>Hay un Coordinador de Posgrado por posgrado. La academia de cada materia sale del área académica de su programa.</li>
@@ -577,8 +607,7 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>La regla del 60 % PTC, la falta de programa y el convenio de externos generan alertas, no bloquean el envío.</li>
  <li>Si el DAP rechaza un formato, el Coordinador de Posgrado sube una versión corregida (v2, v3…) que vuelve a revisión; las versiones anteriores quedan en la bitácora.</li>
  <li>El DAP marca una lista de verificación de formato (pie de página, encabezado, secciones, datos) y debe escribir observaciones para rechazar.</li>
- <li>El sistema lee el pie de página del Word al subirlo. Si trae una actualización anterior, no lo acepta. Si no lo reconoce (por ejemplo, un PDF), lo acepta y el DAP lo verifica a mano.</li>
- <li>Cuando el DAP publica una nueva actualización, los programas ya aprobados siguen válidos; solo las subidas nuevas deben usar el nuevo formato.</li>
+ <li>El sistema lee el pie de página del PDF al subirlo. Si trae una actualización anterior, no lo acepta. Si no lo reconoce (por ejemplo, un PDF escaneado), lo acepta y el DAP lo verifica a mano.</li>
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
@@ -587,8 +616,7 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
  <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li>
- <li>Cuando cambia el formato, ¿los programas ya aprobados para ciclos que no han empezado deben rehacerse, o siguen válidos?</li>
- <li>¿Se aceptan programas en PDF, o solo Word (para poder leer el pie de página)?</li></ul>
+</ul>
  <div class="row"><button class="btn mag" data-act="reset">Restablecer datos de ejemplo</button><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button></div></div></div>`}
 
 /* ---------- panel de avance del DAP y generaciones ---------- */
@@ -674,10 +702,10 @@ const ACT={
  delrow:i=>{readForm();D.mat.splice(+i,1);render()},
  precarga:()=>{readForm();fillSem();render()},
  guardar:()=>persist(false),guardarEnviar:()=>persist(true),
- subir:async()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value;const{pie,arch}=await leerArchivo('up-file','up-sim');const e=subirPrg(k,per,prof,pie,arch,S.cur,now());save();if(e.length){$('#up-err').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}render();toast(`Programa ${k} subido. Se avisó al DAP para revisar el formato.`)},
+ subir:async()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value;const{pie,arch,bad}=await leerArchivo('up-file','up-sim');if(bad){$('#up-err').innerHTML=`<div class="err">${esc(NOPDF)}</div>`;return}const e=subirPrg(k,per,prof,pie,arch,S.cur,now());save();if(e.length){$('#up-err').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}render();toast(`Programa ${k} subido. Se avisó al DAP para revisar el formato.`)},
  revfmt:k=>modal(revDoc(k)),
  corr:k=>modal(corrDoc(k)),
- corrsub:async k=>{const x=prgBy(k);const{pie,arch}=await leerArchivo('corr-file','corr-sim');const e=subirPrg(x.k,x.per,x.prof,pie,arch,S.cur,now());save();if(e.length){$('#corr-err').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}close();render();toast(`Versión ${x.ver} de ${x.k} subida. Se avisó al DAP.`)},
+ corrsub:async k=>{const x=prgBy(k);const{pie,arch,bad}=await leerArchivo('corr-file','corr-sim');if(bad){$('#corr-err').innerHTML=`<div class="err">${esc(NOPDF)}</div>`;return}const e=subirPrg(x.k,x.per,x.prof,pie,arch,S.cur,now());save();if(e.length){$('#corr-err').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}close();render();toast(`Versión ${x.ver} de ${x.k} subida. Se avisó al DAP.`)},
  nuevofmt:()=>{const a=$('#nf-act').value.trim().padStart(2,'0'),d=$('#nf-em').value;const v=fVig();if(!/^\d{2}$/.test(a)||+a<=+v.act||!d){$('#nf-err').innerHTML='<div class="err">Indique un número de actualización mayor al vigente y la fecha de emisión.</div>';return}const[y,mo,dd]=d.split('-');const em=`${dd}/${mo}/${y}`,t=now();v.vig=false;v.hasta=em;S.fmts.push({cod:v.cod,nom:v.nom,act:a,em,vig:true});
   log(null,S.cur,'Actualización del formato vigente',null,null,`${v.cod}: actualización ${v.act} → ${a} · emisión ${em}`,t);
   USERS.filter(u=>u.r==='POSG').forEach(u=>{const n=PRGS().filter(x=>M(x.k).p===u.p&&x.pie&&x.pie.act!==a).length;notify([u.id],`Nuevo formato vigente: ${v.cod} actualización ${a}`,`El DAP publicó la actualización ${a} del formato ${v.cod} (${v.nom}), con emisión ${em}. Desde hoy, los programas que suba deben usar este formato; el sistema rechazará la actualización ${v.act}. Su posgrado tiene ${n} programa(s) en el repositorio con la actualización anterior.`,null,t)});
@@ -690,7 +718,7 @@ const ACT={
 document.addEventListener('click',e=>{if(e.target===$('#modal'))return close();const b=e.target.closest('[data-act]');if(!b)return;if(b.tagName==='TR'&&e.target.closest('a,button'))return;e.preventDefault();ACT[b.dataset.act]?.(b.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('change',async e=>{const t=e.target;
- if(t.id==='up-file'||t.id==='corr-file'){const d=$('#'+t.id.replace('file','det')),f=t.files[0],er=$('#'+t.id.replace('file','err'));if(er)er.innerHTML='';if(d)d.innerHTML=f?'Archivo leído: '+esc(f.name)+' · '+detTxt(await leerPie(f)):'';return}
+ if(t.id==='up-file'||t.id==='corr-file'){const d=$('#'+t.id.replace('file','det')),f=t.files[0],er=$('#'+t.id.replace('file','err'));if(er)er.innerHTML='';if(d)d.innerHTML=!f?'':!esPDF(f)?`<span class="ft rech">${esc(NOPDF)}</span>`:'Archivo leído: '+esc(f.name)+' · '+detTxt(await leerPie(f));return}
  if(t.dataset.f&&t.tagName==='SELECT'){F[t.dataset.f]=t.value;render();return}
  if(t.id==='f-gen'||t.id==='f-per'){readForm();if(t.id==='f-per'){const eg=expGens(PROG[D.p],D.per);D.g=eg.find(g=>!S.cargas.some(c=>c.p===D.p&&c.per===D.per&&c.g===g))||eg[0]||'';D.sem=D.g?semOf(D.g,D.per):0}fillSem();render();return}
  if(t.closest&&t.closest('#form')&&t.classList.contains('fr')){readForm();render();return}
@@ -700,7 +728,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName
 $('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
 window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==9)seed();else{sla();save()}
+if(!S||S.v!==10)seed();else{sla();save()}
 $('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>{const x=u.r==='ACAD'?ACADS[u.ac].n:u.r==='POSG'?u.p:u.d||u.c||(u.ext?'Externo':'');return`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)}${x?' · '+esc(x):''}</option>`}).join('')}</optgroup>`).join('');
 render();
 }

@@ -2,7 +2,7 @@
 
 Prototipo navegable para digitalizar la captura, la aprobación multinivel y la consulta de la carga académica semestral de posgrado, que hoy se hace con hojas de cálculo (formato DO-PL-FO-04) y oficios.
 
-Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.6).
+Los requerimientos están en [docs/SRS.md](docs/SRS.md) (versión 1.7).
 
 ## Ejecutarlo con Docker
 
@@ -49,7 +49,7 @@ La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que fal
 
 ```
 app/index.html       prototipo completo
-docs/SRS.md          especificación de requerimientos (v1.6)
+docs/SRS.md          especificación de requerimientos (v1.7)
 docs/AUDITORIA.md    estrategia de auditoría (RNF-01)
 docs/EVENT_SOURCING.md propuesta de event sourcing + sello encadenado
 docs/db/             borrador SQL (PostgreSQL 16) del almacén de eventos
