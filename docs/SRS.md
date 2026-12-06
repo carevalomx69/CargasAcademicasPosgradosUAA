@@ -2,8 +2,8 @@
 ## Sistema de Gestión y Aprobación de Carga Académica de Posgrado (Fase 1 - Piloto)
 
 **Estándar de referencia:** ISO/IEC/IEEE 29148 / IEEE 830  
-**Versión:** 1.4  
-**Estado:** Borrador para Prototipado (ajustado con la revisión del 5 de diciembre de 2026)  
+**Versión:** 1.5  
+**Estado:** Borrador para Prototipado (ajustado con la revisión del 6 de diciembre de 2026)  
 
 ---
 
@@ -25,7 +25,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 | **Jefe de Departamento** | Aprueba que el profesor de su departamento imparta la materia asignada por el coordinador. Una carga puede requerir a varios jefes. |
 | **Secretario de Investigación** | Evalúa y aprueba la pertinencia académica/investigación de la carga. |
 | **Decano** | Otorga la aprobación directiva de la facultad/unidad. |
-| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso de todos los posgrados de la institución (alrededor de 26), verifica programas en el repositorio y otorga el visto bueno administrativo final. |
+| **DAP (Depto. de Apoyo al Posgrado)** | Supervisa el proceso de todos los posgrados de la institución (alrededor de 26), revisa que cada programa subido al repositorio use el formato vigente (no su contenido académico, RF-10) y otorga el visto bueno administrativo final. |
 | **Control Escolar** | Consulta cargas en estado `Aprobada` y exporta reportes para captura en su sistema. |
 | **Control Interno (Auditoría)** | Consulta de solo lectura de la bitácora histórica y tiempos de respuesta. |
 
@@ -43,6 +43,7 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **RN-08 (Fecha límite):** La carga debe estar aprobada 3 semanas (21 días naturales) antes del inicio de clases de posgrado del ciclo. Si esa fecha cae en día inhábil, se recorre al último día hábil anterior.
 * **RN-09 (Días hábiles):** Los plazos en horas o días hábiles (RF-07, RF-08) descuentan fines de semana, vacaciones y días feriados del calendario académico administrativo.
 * **RN-06 (Programa por profesor y ciclo):** Cada programa de materia del repositorio corresponde a una materia, un ciclo escolar y un profesor.
+* **RN-10 (Formato vigente de programas):** Todo programa subido al repositorio queda `En revisión de formato` hasta que el DAP lo aprueba. El DAP revisa solo el formato (plantilla vigente, encabezado completo, secciones requeridas y datos de identificación); el contenido académico es responsabilidad de los profesores. Un programa con formato rechazado impide enviar la carga que lo usa, y el DAP no puede otorgar el visto bueno final de una carga mientras alguno de sus programas no tenga el formato aprobado. *(Supuesto por confirmar: la carga sí puede enviarse con programas en revisión.)*
 
 ---
 
@@ -60,20 +61,20 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **Prioridad:** Media
 * **Entrada:** Selección de materia o filtro por semestre/programa de posgrado.
 * **Proceso:** El sistema consulta el repositorio documental y recupera la versión vigente del programa analítico de la materia.
-* **Salida:** Visualización en línea o descarga del archivo en formato PDF. El Coordinador de Posgrado puede subir programas nuevos al repositorio.
+* **Salida:** Visualización en línea o descarga del archivo en formato PDF, con el estado de formato de cada programa (RF-10). El Coordinador de Posgrado puede subir programas nuevos al repositorio; cada programa subido pasa a revisión de formato del DAP.
 
 ### RF-03: Envío de propuesta a flujo de aprobación
 * **Actor:** Coordinador de Posgrado
 * **Prioridad:** Alta
 * **Entrada:** Solicitud de envío sobre una carga académica en estado `Borrador`.
-* **Proceso:** El sistema verifica que la propuesta tenga al menos una materia asignada, cambia su estado a `En Revisión - Profesores`, bloquea la edición directa y genera notificaciones.
+* **Proceso:** El sistema verifica que la propuesta tenga al menos una materia asignada y que ninguno de sus programas tenga el formato rechazado (RN-10), cambia su estado a `En Revisión - Profesores`, bloquea la edición directa y genera notificaciones.
 * **Salida:** Cambio de estado registrado en bitácora y notificación enviada al/los profesor(es) asignado(s).
 
 ### RF-04: Aprobación secuencial y visto bueno final (DAP)
 * **Actor:** Profesor, Coordinador de Academia, Jefe de Departamento, Secretario de Investigación, Decano, DAP
 * **Prioridad:** Alta
 * **Entrada:** Identificador de usuario autenticado, acción de "Aprobar" y observaciones opcionales.
-* **Proceso:** El sistema valida que el usuario tenga el rol correspondiente al estado actual (**RN-02**). En los estados de aprobación paralela (RN-05) registra el visto bueno individual y avanza cuando todos los responsables aprobaron. Si aprueba el Coordinador, Secretario o Decano, avanza al siguiente estado. Si aprueba el **DAP**, cambia el estado final a `Aprobada` y aplica **RN-03**.
+* **Proceso:** El sistema valida que el usuario tenga el rol correspondiente al estado actual (**RN-02**). En los estados de aprobación paralela (RN-05) registra el visto bueno individual y avanza cuando todos los responsables aprobaron. Si aprueba el Coordinador, Secretario o Decano, avanza al siguiente estado. Si aprueba el **DAP**, el sistema verifica que todos los programas de la carga tengan el formato aprobado (RN-10), cambia el estado final a `Aprobada` y aplica **RN-03**.
 * **Salida:** Actualización de estado, registro en bitácora y notificación al siguiente actor en la secuencia (o a Control Escolar al finalizar).
 
 ### RF-05: Rechazo y devolución flexible de estado
@@ -113,9 +114,16 @@ El sistema gestionará la captura, revisión, aprobación multinivel y consulta 
 * **Proceso:** El sistema reúne las generaciones del posgrado y, por cada ciclo, la carga de cada semestre: aprobada, en flujo, sin capturar o por venir.
 * **Salida:** Matriz generación × ciclo con acceso al detalle de cada carga, incluidas las históricas migradas.
 
+### RF-10: Revisión de formato de programas por el DAP
+* **Actor:** DAP (revisa); Coordinador de Posgrado (sube y corrige)
+* **Prioridad:** Alta
+* **Entrada:** Programa subido o corregido por el Coordinador de Posgrado (materia, ciclo, profesor y archivo). Lista de verificación de formato y observaciones del DAP.
+* **Proceso:** Al subir un programa, el sistema lo registra con estado `En revisión de formato` y versión 1, y notifica al DAP. El DAP marca la lista de verificación de formato (plantilla vigente, encabezado completo, secciones requeridas, datos de identificación) y aprueba, o rechaza con observaciones obligatorias. Si rechaza, el sistema notifica al Coordinador de Posgrado, que sube una versión corregida (v2, v3…); la nueva versión vuelve a revisión y se notifica de nuevo al DAP. El DAP no revisa el contenido académico. El tiempo en revisión se mide en horas hábiles (RN-09).
+* **Salida:** Estado de formato del programa (`En revisión de formato`, `Formato aprobado` o `Formato rechazado`) visible en el repositorio y en el detalle de la carga; notificaciones al DAP y al Coordinador; registro en bitácora de cada subida, corrección, aprobación y rechazo.
+
 ## 4. Requerimientos No Funcionales (RNF)
 
-* **RNF-01 (Pista de auditoría inmutable):** Toda acción (creación, edición, cambio de estado, aprobación, rechazo, carga o descarga de programa, exportación, recordatorios y escalamientos) debe registrarse en una tabla de auditoría de solo lectura (sin permisos de `UPDATE` o `DELETE` a nivel de aplicación). Debe incluir: `usuario_id`, `rol`, `accion`, `estado_anterior`, `estado_nuevo`, `comentarios`, `fecha_hora_utc` e `ip_origen`. Cada registro guarda además el sello criptográfico (SHA-256) de su contenido encadenado con el del registro anterior, para que cualquier alteración sea detectable. La estrategia completa está en [AUDITORIA.md](AUDITORIA.md).
+* **RNF-01 (Pista de auditoría inmutable):** Toda acción (creación, edición, cambio de estado, aprobación, rechazo, carga, corrección, revisión de formato o descarga de programa, exportación, recordatorios y escalamientos) debe registrarse en una tabla de auditoría de solo lectura (sin permisos de `UPDATE` o `DELETE` a nivel de aplicación). Debe incluir: `usuario_id`, `rol`, `accion`, `estado_anterior`, `estado_nuevo`, `comentarios`, `fecha_hora_utc` e `ip_origen`. Cada registro guarda además el sello criptográfico (SHA-256) de su contenido encadenado con el del registro anterior, para que cualquier alteración sea detectable. La estrategia completa está en [AUDITORIA.md](AUDITORIA.md).
 * **RNF-02 (Control de acceso basado en roles - RBAC):** El acceso a vistas, acciones y endpoints debe validarse estrictamente según el rol del usuario y la pertenencia a su departamento/facultad.
 * **RNF-03 (Rendimiento):** Las vistas de listado, detalle de carga y descarga de PDFs deben responder en menos de 3 segundos bajo carga normal de cierre semestral.
 * **RNF-04 (Usabilidad para prototipo):** La interfaz debe mostrar claramente una barra de progreso visual indicando en qué etapa de las 7 posibles se encuentra la carga académica y quién es el responsable actual.
@@ -139,7 +147,7 @@ stateDiagram-v2
     Rev_Jefes --> Rev_Secretario : Todos aprueban (RF-04)
     Rev_Secretario --> Rev_Decano : Aprueba (RF-04)
     Rev_Decano --> Rev_DAP : Aprueba (RF-04)
-    Rev_DAP --> Aprobada : Visto Bueno Final (RF-04)
+    Rev_DAP --> Aprobada : Visto Bueno Final (RF-04, exige formatos aprobados RF-10)
     Aprobada --> [*] : Consulta/Exportación Control Escolar (RF-06)
 ```
 
@@ -152,7 +160,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | ID | Requerimiento | Regla Asociada | Actor(es) | Criterio de Verificación |
 | :--- | :--- | :--- | :--- | :--- |
 | **RF-01** | Creación de carga | RN-01, RN-06 | Coord. Posgrado | Guarda 4 materias y 4 profesores en `Borrador` |
-| **RF-02** | Repositorio de programas | - | Todos / DAP | Descarga correcta del PDF de cada materia |
+| **RF-02** | Repositorio de programas | RN-06, RN-10 | Todos / DAP | Descarga correcta del PDF de cada materia |
 | **RF-03** | Envío a flujo | RN-02 | Coord. Posgrado | Cambia estado a `En Revisión - Profesores` |
 | **RF-04** | Aprobación secuencial | RN-02, RN-03, RN-05 | Cadena de mando | Avanza paso a paso hasta `Aprobada` y bloquea |
 | **RF-05** | Rechazo flexible | RN-04 | Aprobadores | Permite elegir estado previo y exige motivo |
@@ -160,6 +168,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | **RF-07** | Recordatorios SLA | - | Sistema / DAP | Genera alerta tras 48h/72h sin actividad |
 | **RF-08** | Panel de avance DAP | RN-07, RN-08, RN-09 | DAP, Control Interno | Muestra las cargas esperadas de los 26 posgrados y marca en riesgo los no aprobados dentro del umbral antes de la fecha límite |
 | **RF-09** | Historial de generaciones | RN-07 | Coord. Posgrado, DAP | Muestra cada generación con sus cargas por ciclo |
+| **RF-10** | Revisión de formato de programas | RN-06, RN-10 | DAP, Coord. Posgrado | Notifica al DAP al subir un programa; el rechazo exige observaciones e impide enviar la carga; el visto bueno final exige todos los formatos aprobados |
 
 
 ---
@@ -174,6 +183,7 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 | 1.3 | 5 dic 2026 | Academias por área académica con aprobación paralela de sus coordinadores. Nuevo RF-08: panel del DAP con el avance de todos los posgrados según la fecha de inicio de su ciclo. Se conservan las alertas de RF-07. |
 | 1.4 | 5 dic 2026 | Solo ciclos semestrales; generaciones que inician en enero o agosto (RN-07). Fecha límite 3 semanas antes del inicio (RN-08) y días hábiles según el calendario académico (RN-09). Nuevo RF-09 (historial de generaciones). RNF-01 con sello encadenado. |
 | 1.4.1 | 5 dic 2026 | Confirmado: 21 días naturales en RN-08; doctorados con ingreso anual y maestrías anual o bienal. |
+| 1.5 | 6 dic 2026 | Nuevo RF-10 y RN-10: el DAP revisa el formato (no el contenido) de cada programa subido; ajustes en RF-02, RF-03, RF-04 y RNF-01. |
 
 ## 8. Preguntas abiertas
 
@@ -182,3 +192,5 @@ Cualquier aprobador en turno puede devolver la carga a cualquier estado anterior
 * ¿Las materias modulares con varios profesores entran al piloto?
 * ¿La regla del 60 % de cursos por PTC o la falta de programa deben impedir el envío, o solo alertar?
 * ¿El listado de alumnos (ID, nombre y correo) se anexa en el sistema?
+* ¿La carga puede enviarse mientras el DAP revisa el formato de sus programas, o debe esperar a que todos estén aprobados? (Supuesto actual: puede enviarse; el bloqueo está en el visto bueno final del DAP.)
+* ¿Cuál es la clave y versión del formato vigente de programa, y qué puntos exactos revisa el DAP?

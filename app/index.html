@@ -67,6 +67,10 @@ tr.go:hover td{background:var(--tint)}
 .sla{font-size:13px;white-space:nowrap;font-weight:600;color:var(--mut)}
 .sla.rec{color:var(--warn)}
 .sla.esc{color:var(--mag)}
+.ft{font-size:13px;font-weight:600;white-space:nowrap;color:var(--mut)}
+.ft.rev{color:var(--warn)}
+.ft.rech{color:var(--mag)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
 .mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:12px 0 10px}
 .mini span{height:6px;border-radius:3px;background:var(--line)}
 .mini .d{background:var(--acc)}
@@ -171,7 +175,7 @@ ul.plain li{margin-bottom:8px}
 <body>
 <header class="top">
   <div class="brand">
-    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.4 · datos de ejemplo</small></div>
+    <div><b>Cargas Académicas de Posgrado</b><small>Prototipo Fase 1 (piloto) · v2.5 · datos de ejemplo</small></div>
     <div class="who"><label for="who">Ver como</label><select id="who"></select><a class="bell" id="bell" href="#avisos">Avisos</a></div>
   </div>
   <nav id="nav"></nav>
@@ -274,7 +278,7 @@ const MAT=[
 /* Repositorio: un programa = una materia + un ciclo + un profesor */
 const PRGS0=[['MITC-401','AD26','p1'],['MITC-402','AD26','p7'],['MITC-403','AD26','p2'],['MITC-404','AD26','p3'],
 ['MITC-101','EJ27','p1'],['MITC-102','EJ27','p2'],['MITC-103','EJ27','p5'],['MITC-104','EJ27','p3'],
-['MCC-401','EJ27','p7'],['MCC-402','EJ27','p5'],['MCC-403','EJ27','x1'],['MCC-404','EJ27','p8'],
+['MCC-401','EJ27','p7'],['MCC-402','EJ27','p5'],['MCC-404','EJ27','p8'],
 ['MCC-201','EJ27','p8'],['MCC-202','EJ27','p6'],['MCC-203','EJ27','p9'],['MCC-204','EJ27','p7'],
 ['MIQ-101','EJ27','p10'],['MIQ-102','EJ27','p11'],['MIQ-103','EJ27','p12'],['MIQ-104','EJ27','p13'],
 ['MIQ-301','EJ27','p12'],['MIQ-302','EJ27','p11'],['MIQ-304','EJ27','p13'],
@@ -291,7 +295,7 @@ const bh=(a,b)=>{let h=0,t=a;while(t<b){const n=Math.min(t+H,b);if(isWd(t))h+=(n
 const agoBH=n=>{let t=Date.now();while(n>0){t-=H;if(isWd(t))n--}return t};
 const fmt=t=>new Date(t).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const fmtD=t=>new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-const KEY='cargas-proto-v7';
+const KEY='cargas-proto-v8';
 let S=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const now=()=>Date.now()+S.off*H;
@@ -303,6 +307,23 @@ const recHash=(r,prev)=>hs([prev,r.id,r.carga,r.folio,r.usuario_id,r.rol,r.accio
 function log(c,uid,accion,ei,eo,com,t){const r={id:++S.seq,carga:c?c.id:null,folio:c?c.folio:'',usuario_id:uid,rol:U(uid).r,accion,ei,eo,estado_anterior:ei==null?'':EST[ei],estado_nuevo:eo==null?'':EST[eo],comentarios:com||'',fecha_hora_utc:new Date(t).toISOString(),ip_origen:ipOf(uid),t};r.prev=S.audit.length?S.audit[S.audit.length-1].h:'0'.repeat(16);r.h=recHash(r,r.prev);S.audit.push(r)}
 function verifica(){let prev='0'.repeat(16);for(const r of S.audit){if(r.prev!==prev||recHash(r,prev)!==r.h)return r;prev=r.h}return null}
 function notify(ids,asunto,cuerpo,c,t){[...new Set(ids)].forEach(p=>S.notifs.push({id:++S.seq,para:p,asunto,cuerpo,carga:c?c.id:null,t,leida:false}))}
+const FMT={vig:'Versión 2026 (vigente)',ant:'Versión 2023 (anterior)'};
+const FCHK=['Usa la plantilla de programa vigente (versión 2026).','Encabezado completo: centro, departamento, plan, clave, semestre, horas HT-HP y créditos, área y eje.','Tiene todas las secciones de la plantilla: objetivo, unidades con horas, evaluación y bibliografía.','Clave, ciclo y profesor coinciden con lo registrado en el repositorio.'];
+const FST={rev:'En revisión de formato',ok:'Formato aprobado',rech:'Formato rechazado'};
+const fTag=x=>x?`<span class="ft ${x.fs}">${FST[x.fs]}${x.ver>1?' · v'+x.ver:''}</span>`:'';
+const dapIds=()=>USERS.filter(u=>u.r==='DAP').map(u=>u.id);
+const prgKey=x=>x.k+'|'+x.per+'|'+x.prof;
+const prgBy=key=>{const[k,per,prof]=key.split('|');return prgOf(k,per,prof)};
+function subirPrg(k,per,prof,fv,uid,t){let x=prgOf(k,per,prof);const nuevo=!x;if(x&&x.fs!=='rech')return['Ese programa ya existe en el repositorio.'];
+ if(!x){x={k,per,prof,ver:0};S.prgs.push(x)}
+ Object.assign(x,{ver:(x.ver||0)+1,fv,fs:'rev',fobs:'',fu:uid,fsub:t,frv:null,act:new Date(t).toLocaleDateString('es-MX',{month:'long',year:'numeric'})});
+ log(null,uid,nuevo?'Carga de programa al repositorio':'Corrección de programa (nueva versión)',null,null,`${k} · ${PER[per]} · ${U(prof).n} · v${x.ver} · ${FMT[fv]}`,t);
+ notify(dapIds(),`Programa ${k}: revise el formato`,`${U(uid).n} subió ${nuevo?'el programa':'una corrección (v'+x.ver+') del programa'} ${k} ${M(k).n} (${PER[per]}, ${U(prof).n}). Revise que use el formato vigente y apruébelo o recházelo. El contenido académico no se revisa.`,null,t);return[]}
+function revFmt(x,uid,ok,obs,t){if(U(uid).r!=='DAP')return['Solo el DAP revisa el formato de los programas.'];if(!x||x.fs!=='rev')return['El programa no está en revisión de formato.'];if(!ok&&!(obs||'').trim())return['Indique qué debe corregirse en el formato.'];
+ x.fs=ok?'ok':'rech';x.fobs=obs||'';x.frv={u:uid,t};
+ log(null,uid,ok?'Formato de programa aprobado':'Formato de programa rechazado',null,null,`${x.k} · ${PER[x.per]} · ${U(x.prof).n} · v${x.ver}${obs?' · '+obs:''}`,t);
+ notify([coordOf(M(x.k).p).id],`Programa ${x.k}: formato ${ok?'aprobado':'rechazado'}`,ok?`El DAP aprobó el formato del programa ${x.k} ${M(x.k).n} (${PER[x.per]}, ${U(x.prof).n}).`:`El DAP rechazó el formato del programa ${x.k} ${M(x.k).n} (${PER[x.per]}, ${U(x.prof).n}). Motivo: ${obs}. Suba la versión corregida desde Programas.`,null,t);return[]}
+const prgsNoOk=c=>c.mat.filter(m=>m.k&&m.p).map(m=>[m,prgOf(m.k,c.per,m.p)]).filter(([,x])=>!x||x.fs!=='ok');
 const profsOf=c=>[...new Set(c.mat.map(m=>m.p).filter(Boolean))];
 const acOf=k=>Object.keys(ACADS).find(a=>ACADS[a].n===M(k).area);
 const acadsOf=c=>[...new Set(c.mat.filter(m=>m.k).map(m=>acOf(m.k)))];
@@ -319,11 +340,12 @@ const canEdit=(u,c)=>c.e===0&&u.r==='POSG'&&u.p===c.p;
 function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'POSG':return c.p===u.p;case 'ACAD':return c.e>=1&&acadsOf(c).includes(u.ac);case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
 function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(!x.g)e.push('Seleccione la generación.');else if(S.cargas.some(o=>o.p===x.p&&o.per===x.per&&o.g===x.g&&o.id!==x.id))e.push('Ya existe una carga de esta generación para este ciclo.');
  if(send&&!x.mat.length)e.push('La propuesta debe tener al menos una materia asignada (RF-03).');
- x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`)});
+ x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`);const pr=send&&m.k&&m.p&&prgOf(m.k,x.per,m.p);if(pr&&pr.fs==='rech')e.push(`${r}: el DAP rechazó el formato del programa ${m.k}. Suba la versión corregida antes de enviar (RF-10).`)});
  const ks=x.mat.map(m=>m.k).filter(Boolean);if(new Set(ks).size!==ks.length)e.push('Hay materias repetidas.');
  if(send&&x.mat.length!==4&&!x.just.trim())e.push('RN-01: la carga estándar es de 4 materias. Capture la justificación de la excepción.');return e}
 function avisos(x){const w=[];if(x.hist)return w;const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.length)return w;
  const pct=Math.round(rows.filter(m=>isPTC(m.p)).length/rows.length*100);if(pct<60)w.push(`Solo ${pct} % de los cursos los imparten PTC; el formato pide al menos 60 %.`);
+ rows.filter(m=>{const p=prgOf(m.k,x.per,m.p);return p&&p.fs==='rev'}).forEach(m=>w.push(`${m.k}: el programa está en revisión de formato por el DAP; el visto bueno final de la carga requiere el formato aprobado.`));
  rows.filter(m=>!prgOf(m.k,x.per,m.p)).forEach(m=>w.push(`${m.k}: no hay programa de ${U(m.p).n} para ${PER[x.per]} en el repositorio.`));
  rows.filter(m=>U(m.p).cat==='Externo').forEach(m=>w.push(`${U(m.p).n} es profesor externo: DAP debe verificar el convenio y la carta de aceptación.`));
  rows.filter(m=>m.d&&m.d!==M(m.k).d).forEach(m=>w.push(`${m.k} es interdepartamental: la materia es de ${DEP[M(m.k).d].n} según el plan y la aprueba el jefe de ${DEP[m.d].n}, departamento del profesor.`));return w}
@@ -333,6 +355,7 @@ function enviar(c,uid,t){if(!canEdit(U(uid),c))return['Solo el Coordinador de Po
  c.e=1;c.vbp={};c.vba={};c.vbj={};c.ts=t;c.sla={};log(c,uid,'Envío a flujo de aprobación',0,1,'',t);
  notify(profsOf(c),`Carga ${c.folio}: revise su asignación`,`Se le asignó en la carga ${c.folio} (${PROG[c.p].n}, ${PER[c.per]}). Ingrese para otorgar el visto bueno a su materia.`,c,t);return[]}
 function aprobar(c,uid,com,t){if(!canAct(U(uid),c))return['No le corresponde actuar en el estado actual (RN-02).'];const ei=c.e;
+ if(ei===6){const nk=prgsNoOk(c);if(nk.length)return[`No puede dar el visto bueno final: ${nk.map(([m,x])=>m.k+(x?' ('+FST[x.fs].toLowerCase()+')':' (sin programa)')).join(', ')}. Revise el formato en Programas (RF-10).`]}
  if(ei===1){c.vbp[uid]=t;if(resp(c).length){log(c,uid,'Visto bueno de profesor',1,1,com,t);return[]}}
  if(ei===2){acadsOf(c).filter(a=>coordAc(a).id===uid).forEach(a=>c.vba[a]={u:uid,t});if(resp(c).length){log(c,uid,'Visto bueno de coordinador de academia',2,2,com,t);return[]}}
  if(ei===3){deptsOf(c).filter(d=>jefeOf(d).id===uid).forEach(d=>c.vbj[d]={u:uid,t});if(resp(c).length){log(c,uid,'Visto bueno de jefe de departamento',3,3,com,t);return[]}}
@@ -346,7 +369,7 @@ function sla(){const t=now();S.cargas.forEach(c=>{if(c.e<1||c.e>=OK)return;const
  if(h>=S.cfg.rec&&!c.sla.rec){c.sla.rec=1;notify(resp(c),`Recordatorio: carga ${c.folio} pendiente`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]} sin acción.`,c,t);log(c,'sys','Recordatorio SLA',c.e,c.e,`${Math.floor(h)} h hábiles sin acción; correo al aprobador en turno`,t)}
  if(h>=S.cfg.esc&&!c.sla.esc){c.sla.esc=1;notify(USERS.filter(u=>u.r==='DAP').map(u=>u.id),`Escalamiento: carga ${c.folio}`,`La carga lleva ${Math.floor(h)} h hábiles en ${EST[c.e]}. Responsable: ${resp(c).map(i=>U(i).n).join(', ')}.`,c,t);log(c,'sys','Escalamiento SLA a DAP',c.e,c.e,`${Math.floor(h)} h hábiles sin acción`,t)}})}
 function seals(c){const s=[];S.audit.filter(a=>a.carga===c.id&&a.ei!=null&&a.eo!==a.ei).forEach(a=>{if(a.eo>a.ei)s[a.ei]={u:a.usuario_id,t:a.t};else for(let i=a.eo;i<=OK;i++)s[i]=null});if(c.e===OK)s[OK]={t:c.ap};return s}
-function seed(){S={v:7,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x}))};
+function seed(){S={v:8,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},res:SUMP.flatMap((x,i)=>expGens(sumP(x),'EJ27').map((g,j)=>({i,g,per:'EJ27',e:x[5][j],ts:agoBH((x[6]&&x[6][j])||10+((i*7+j*13)%55))})).filter(r=>r.e!=null&&r.e>=0)),cargas:[],audit:[],notifs:[],prgs:PRGS0.map(x=>({...x,ver:1,fv:'vig',fs:'ok',fobs:'',fu:coordOf(M(x.k).p).id,fsub:agoBH(990),frv:{u:'dap1',t:agoBH(960)}}))};
  const flow=(c,steps)=>steps.forEach(([a,u,h,x,tg])=>a==='e'?enviar(c,u,agoBH(h)):a==='a'?aprobar(c,u,x||'',agoBH(h)):rechazar(c,u,x,tg,agoBH(h)));
  const mk=(per,p,g,rows,n,just,h)=>crear({per,p,g,mat:rows.map(([k,pp])=>({k,p:pp,d:deptRow(k,pp),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just},coordOf(p).id,agoBH(h));
  const hist=(per,p,g,profs,n)=>{const sem=semOf(g,per);const ks=MAT.filter(m=>m.p===p&&m.s===sem).map(m=>m.k);const t=pDate(CINI[per])-25*864e5;const c=crear({per,p,g,mat:ks.map((k,i)=>({k,p:profs[i%profs.length],d:deptRow(k,profs[i%profs.length]),id:'Español',fn:M(k).tipo==='Seminario'?1:0,tut:false,n})),just:''},'sys',t-10*864e5);c.e=OK;c.ap=t;c.hist=true;c.ts=t;log(c,'sys','Carga histórica migrada (DO-PL-FO-04)',0,OK,'Aprobada en el proceso anterior; sin bitácora de firmas',t);return c};
@@ -369,6 +392,12 @@ function seed(){S={v:7,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},re
  const F2=mk('AD27','MITC','EJ27',[['MITC-201','p7'],['MITC-202','p1'],['MITC-203','p4'],['MITC-204','p2']],9,'',60);
  flow(F2,[['e','c1',50],['a','p7',40],['a','p1',35],['a','p4',30],['a','p2',20]]);
  mk('AD27','MIQ','EJ27',[['MIQ-201','p11'],['MIQ-202','']],6,'',3);
+ /* RF-10: revisión de formato de programas por el DAP */
+ const px=(k,per,prof)=>prgOf(k,per,prof);
+ let x=px('MITC-104','EJ27','p3');x.fv='ant';x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'Usa la plantilla 2023: falta la sección de evaluación con los porcentajes y la bibliografía complementaria.',agoBH(30));subirPrg('MITC-104','EJ27','p3','vig','c1',agoBH(6));
+ subirPrg('MIQ-303','EJ27','p10','vig','c3',agoBH(20));
+ subirPrg('MCC-403','EJ27','x1','vig','c2',agoBH(26));
+ x=px('MITC-203','AD27','p4');x.fv='ant';x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'El encabezado no tiene créditos ni horas HT-HP y usa la plantilla 2023.',agoBH(12));
  sla();save()}
 
 /* ---------- vistas ---------- */
@@ -388,7 +417,8 @@ const userDesc=u=>u.r==='POSG'?PROG[u.p].n:u.r==='ACAD'?`Academia de ${ACADS[u.a
 function vBandeja(u){const vis=S.cargas.filter(c=>visible(u,c));const mine=vis.filter(c=>canAct(u,c)||canEdit(u,c));const rest=vis.filter(c=>!mine.includes(c));
  let h=`<div class="head"><div><h1>Bandeja de ${esc(u.n)}</h1><p class="sub">${esc(ROL[u.r])} · ${esc(userDesc(u))}</p></div>${u.r==='POSG'?'<a class="btn pri" href="#nueva">Nueva propuesta de carga</a>':''}</div>`;
  h+=`<h2>Pendientes de su acción (${mine.length})</h2>`+(mine.length?`<div class="cards">${mine.map(card).join('')}</div>`:'<p class="info">No tiene cargas pendientes de acción.</p>');
- if(u.r==='DAP')h+=slaPanel();
+ if(u.r==='DAP'){const pr=PRGS().filter(x=>x.fs==='rev');h+=`<div class="panel"><h2>Programas por revisar formato (${pr.length})</h2>${pr.length?`<p>${pr.map(x=>esc(x.k)+' · '+esc(U(x.prof).n)).join('; ')}.</p><a class="btn pri" href="#programas">Revisar formato</a>`:'<p class="m">No hay programas pendientes de revisión de formato.</p>'}</div>`;h+=slaPanel()}
+ if(u.r==='POSG'){const rj=PRGS().filter(x=>x.fs==='rech'&&M(x.k).p===u.p);if(rj.length)h+=`<div class="err">El DAP rechazó el formato de ${rj.length} programa(s): ${rj.map(x=>esc(x.k)).join(', ')}. <a href="#programas">Subir la corrección</a></div>`}
  h+=`<h2>Seguimiento</h2>`+table(rest);return h}
 function slaPanel(){const act=S.cargas.filter(c=>c.e>=1&&c.e<OK).map(c=>[c,bh(c.ts,now())]).filter(([,h])=>h>=S.cfg.rec).sort((a,b)=>b[1]-a[1]);
  return`<div class="panel"><h2>Alertas de inactividad (RF-07)</h2>${act.length?`<table class="stack"><thead><tr><th>Folio</th><th>Etapa</th><th>Responsable</th><th class="num">Sin acción</th></tr></thead><tbody>${act.map(([c])=>`<tr class="go" data-act="open" data-id="${esc(c.id)}"><td class="nw">${esc(c.folio)}</td><td>${esc(ESC[c.e])}</td><td>${esc(respTxt(c))}</td><td class="num">${slaTag(c)}</td></tr>`).join('')}</tbody></table>`:'<p class="m">Ninguna carga supera el umbral de recordatorio.</p>'}
@@ -404,13 +434,13 @@ function vDetalle(u,id){const c=byId(id);if(!c||!visible(u,c))return`<h1>Sin acc
   if(done&&sl[i])small=i===1?`${np} vistos buenos · ${fmtD(sl[i].t)}`:i===2?`${na} ${na>1?'academias':'academia'} · ${fmtD(sl[i].t)}`:i===3?`${nd} ${nd>1?'jefes':'jefe'} · ${fmtD(sl[i].t)}`:i===OK?fmtD(sl[i].t):`${esc(U(sl[i].u).n)} · ${fmtD(sl[i].t)}`;
   else if(cur)small=(i===1?`${Object.keys(c.vbp).length} de ${np} vistos buenos<br>`:i===2?`${Object.keys(c.vba).length} de ${na} academias<br>`:i===3?`${Object.keys(c.vbj).length} de ${nd} departamentos<br>`:'')+esc(respTxt(c))+(i>0?'<br>'+slaTag(c):'');
   return`<div class="st ${done?'d':cur?'c':''}"><div class="seal">${done?'✓':i+1}</div><b>${esc(n)}</b><small>${small}</small></div>`}).join('');
- const rows=c.mat.map(m=>{const mm=M(m.k),pr=m.k&&m.p?prgOf(m.k,c.per,m.p):null,pu=U(m.p);return`<tr><td>${mm?`<b>${esc(mm.n)}</b><div class="m">${esc(mm.k)} · ${esc(mm.tipo)}${mm.f?' · '+esc(mm.f):''}</div>`:'Sin materia'}</td><td>${m.p?`${esc(pu.n)}<div class="m">${esc(pu.cat||'')}${pu.ext?' · '+esc(pu.ext):''}</div>`:'<span class="sla esc">Sin asignar</span>'}</td><td>${m.d?esc(DEP[m.d].n):'—'}</td><td class="nw">${esc(m.id)}${m.tut?' · tutoral':''}<div class="m">${esc(FUNC[m.fn])}</div></td><td class="num">${esc(m.n)}</td><td>${pr?`<button class="btn sm" data-act="prog" data-id="${esc(pr.k+'|'+pr.per+'|'+pr.prof)}">Ver programa</button>`:m.k&&m.p?'<span class="sla esc">Falta programa</span>':'—'}</td><td class="nw">${c.e===0?'<span class="m">—</span>':c.e>=2||c.vbp[m.p]?'✓ '+(c.vbp[m.p]?esc(fmtD(c.vbp[m.p])):''):'<span class="m">Pendiente</span>'}</td></tr>`}).join('');
+ const rows=c.mat.map(m=>{const mm=M(m.k),pr=m.k&&m.p?prgOf(m.k,c.per,m.p):null,pu=U(m.p);return`<tr><td>${mm?`<b>${esc(mm.n)}</b><div class="m">${esc(mm.k)} · ${esc(mm.tipo)}${mm.f?' · '+esc(mm.f):''}</div>`:'Sin materia'}</td><td>${m.p?`${esc(pu.n)}<div class="m">${esc(pu.cat||'')}${pu.ext?' · '+esc(pu.ext):''}</div>`:'<span class="sla esc">Sin asignar</span>'}</td><td>${m.d?esc(DEP[m.d].n):'—'}</td><td class="nw">${esc(m.id)}${m.tut?' · tutoral':''}<div class="m">${esc(FUNC[m.fn])}</div></td><td class="num">${esc(m.n)}</td><td>${pr?`<button class="btn sm" data-act="prog" data-id="${esc(pr.k+'|'+pr.per+'|'+pr.prof)}">Ver programa</button><div>${fTag(pr)}</div>`:m.k&&m.p?'<span class="sla esc">Falta programa</span>':'—'}</td><td class="nw">${c.e===0?'<span class="m">—</span>':c.e>=2||c.vbp[m.p]?'✓ '+(c.vbp[m.p]?esc(fmtD(c.vbp[m.p])):''):'<span class="m">Pendiente</span>'}</td></tr>`}).join('');
  const acs=acadsOf(c).map(a=>{const v=c.vba[a];return`<li><b>${esc(ACADS[a].n)}</b> (Depto. de ${esc(DEP[ACADS[a].d].n)}): ${esc(coordAc(a).n)} · ${v?'✓ '+esc(fmtD(v.t)):c.e===2?'pendiente':c.e>2?'✓':'<span class="m">en espera</span>'}</li>`}).join('');
  const jefes=deptsOf(c).map(d=>{const v=c.vbj[d];return`<li><b>${esc(DEP[d].n)}</b>: ${esc(jefeOf(d).n)} · ${v?'✓ '+esc(fmtD(v.t)):c.e===3?'pendiente':c.e>3?'✓':'<span class="m">en espera</span>'}</li>`}).join('');
  let act='';
  if(canEdit(u,c))act=`<h2>Acciones</h2><p class="m">La propuesta está en Borrador y usted puede editarla.</p><div id="acterr"></div><div class="row"><a class="btn" href="#editar-${esc(c.id)}">Editar</a><button class="btn pri" data-act="enviar" data-id="${esc(c.id)}">Enviar a flujo de aprobación</button></div>`;
  else if(canAct(u,c)){const lbl=c.e===1?'Otorgar visto bueno a mi materia':c.e===3?'Visto bueno de mi departamento':c.e===6?'Visto bueno final':'Aprobar';
-  act=`<h2>Su revisión</h2><div id="acterr"></div><label class="f" for="obs">Observaciones (opcional)</label><textarea id="obs"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-act="aprobar" data-id="${esc(c.id)}">${lbl}</button></div>
+  const nk=c.e===6?prgsNoOk(c):[];act=`<h2>Su revisión</h2>${nk.length?`<div class="err">Antes del visto bueno final, los programas deben tener el formato aprobado (RF-10). Pendientes: ${nk.map(([m,x])=>esc(m.k)+(x?' · '+esc(FST[x.fs]):' · sin programa')).join('; ')}. <a href="#programas">Ir a la revisión de formato</a></div>`:''}<div id="acterr"></div><label class="f" for="obs">Observaciones (opcional)</label><textarea id="obs"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" data-act="aprobar" data-id="${esc(c.id)}">${lbl}</button></div>
   <h3>Rechazar y devolver</h3><label class="f" for="dest">Devolver a</label>${sel('dest',EST.slice(0,c.e).map((e,i)=>[i,e]).reverse(),0)}<label class="f" for="mot">Motivo del rechazo (obligatorio)</label><textarea id="mot"></textarea><div class="row" style="margin-top:10px"><button class="btn mag" data-act="rechazar" data-id="${esc(c.id)}">Rechazar y devolver</button></div>`}
  else if(c.e===OK)act=`<h2>Carga aprobada</h2><p>El contenido está bloqueado y ningún rol puede modificarlo (RN-03). Aprobada el ${esc(fmt(c.ap))}.</p>`;
  else act=`<h2>Consulta</h2><p>Responsable en turno: <b>${esc(respTxt(c))}</b>.</p><p class="m">Su rol tiene acceso de solo lectura en esta etapa.</p>`;
@@ -442,12 +472,20 @@ function vForm(u,id){if(u.r!=='POSG')return`<h1>Sin acceso</h1><p class="info">S
 function fillSem(){D.mat=MAT.filter(m=>m.p===D.p&&m.s===D.sem).map(m=>{const ps=PRGS().filter(x=>x.k===m.k&&x.per===D.per);const p=ps.length===1?ps[0].prof:'';return{k:p?m.k:'',p,d:p?deptRow(m.k,p):'',id:'Español',fn:m.tipo==='Seminario'?1:0,tut:false,n:''}})}
 function readForm(){D.per=$('#f-per').value;D.p=$('#f-prog').value;D.g=$('#f-gen').value;D.sem=D.g?semOf(D.g,D.per):0;D.just=$('#f-just').value;
  D.mat=[...document.querySelectorAll('.mrow2')].map(r=>{const[k,p]=(r.querySelector('.fr').value||'|').split('|');return{k,p,d:k?deptRow(k,p):'',id:r.querySelector('.fi').value,fn:+r.querySelector('.ff').value,n:r.querySelector('.fn').value,tut:r.querySelector('.ft').checked}})}
-function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter(x=>{const m=M(x.k);return(!F.pp||m.p===F.pp)&&(!F.pc||x.per===F.pc)&&(!q||(m.k+m.n+U(x.prof).n).toLowerCase().includes(q))});
- return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02).</p></div></div>${u.r==='POSG'?upPanel(u):''}
- <div class="filters">${sel('fp-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.pp||'','pp')}${sel('fp-c',[['','Todos los ciclos'],...Object.entries(PER)],F.pc||'','pc')}<input id="fp-q" data-f="pq" placeholder="Buscar materia o profesor" value="${esc(F.pq||'')}"></div>
- <table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th class="num">Sem.</th><th>Ciclo</th><th>Profesor</th><th>Actualización</th><th></th></tr></thead><tbody>${list.map(x=>{const m=M(x.k);const id=esc(x.k+'|'+x.per+'|'+x.prof);return`<tr><td><b>${esc(m.n)}</b><div class="m">${esc(m.k)}</div></td><td>${esc(PROG[m.p].n)}</td><td class="num">${m.s}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td class="nw">${esc(x.act)}</td><td class="nw"><button class="btn sm" data-act="prog" data-id="${id}">Ver</button> <button class="btn sm" data-act="pdf" data-id="${id}">PDF</button></td></tr>`}).join('')}</tbody></table>
+function vProgramas(u){const q=(F.pq||'').toLowerCase();const list=PRGS().filter(x=>{const m=M(x.k);return(!F.pp||m.p===F.pp)&&(!F.pc||x.per===F.pc)&&(!F.pf||x.fs===F.pf)&&(!q||(m.k+m.n+U(x.prof).n).toLowerCase().includes(q))});
+ return`<div class="head"><div><h1>Repositorio de programas de materia</h1><p class="sub">Cada programa corresponde a una materia, un ciclo escolar y un profesor (RF-02). El DAP revisa que use el formato vigente (RF-10).</p></div></div>${u.r==='POSG'?upPanel(u):''}${u.r==='DAP'?fmtPanel():''}
+ <div class="filters">${sel('fp-p',[['','Todos los posgrados'],...Object.entries(PROG).map(([k,v])=>[k,v.n])],F.pp||'','pp')}${sel('fp-c',[['','Todos los ciclos'],...Object.entries(PER)],F.pc||'','pc')}${sel('fp-f',[['','Todos los estados de formato'],...Object.entries(FST)],F.pf||'','pf')}<input id="fp-q" data-f="pq" placeholder="Buscar materia o profesor" value="${esc(F.pq||'')}"></div>
+ <table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th class="num">Sem.</th><th>Ciclo</th><th>Profesor</th><th>Actualización</th><th>Formato (RF-10)</th><th></th></tr></thead><tbody>${list.map(x=>{const m=M(x.k);const id=esc(x.k+'|'+x.per+'|'+x.prof);return`<tr><td><b>${esc(m.n)}</b><div class="m">${esc(m.k)}</div></td><td>${esc(PROG[m.p].n)}</td><td class="num">${m.s}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td class="nw">${esc(x.act)}</td><td>${fTag(x)}${x.fs==='rech'&&x.fobs?`<div class="m">${esc(x.fobs)}</div>`:''}</td><td class="nw"><button class="btn sm" data-act="prog" data-id="${id}">Ver</button> <button class="btn sm" data-act="pdf" data-id="${id}">PDF</button>${u.r==='DAP'&&x.fs==='rev'?` <button class="btn sm pri" data-act="revfmt" data-id="${id}">Revisar formato</button>`:''}${u.r==='POSG'&&u.p===m.p&&x.fs==='rech'?` <button class="btn sm pri" data-act="corr" data-id="${id}">Subir corrección</button>`:''}</td></tr>`}).join('')}</tbody></table>
  <p class="m">Las cuatro materias del primer semestre de la MITC toman su encabezado, objetivo y unidades de los programas de ejemplo que compartiste; el resto es ilustrativo.</p>`}
-function upPanel(u){const profs=USERS.filter(x=>x.r==='PROF');return`<div class="panel"><h2>Subir programa al repositorio</h2><p class="m">Simulado: en el sistema real aquí se adjunta el archivo Word o PDF del programa.</p><div class="filters"><div><label class="f" for="up-k">Materia</label>${sel('up-k',MAT.filter(m=>m.p===u.p).map(m=>[m.k,m.k+' '+m.n]),'')}</div><div><label class="f" for="up-per">Ciclo escolar</label>${sel('up-per',Object.entries(PER),'EJ27')}</div><div><label class="f" for="up-prof">Profesor que la imparte</label>${sel('up-prof',profs.map(x=>[x.id,x.n]),'')}</div></div><button class="btn pri" data-act="subir">Subir programa</button></div>`}
+function upPanel(u){const profs=USERS.filter(x=>x.r==='PROF');return`<div class="panel"><h2>Subir programa al repositorio</h2><p class="m">Simulado: en el sistema real aquí se adjunta el archivo Word o PDF del programa. Al subirlo, el DAP recibe un aviso para revisar que use el formato vigente; no revisa el contenido académico (RF-10).</p><div class="filters"><div><label class="f" for="up-k">Materia</label>${sel('up-k',MAT.filter(m=>m.p===u.p).map(m=>[m.k,m.k+' '+m.n]),'')}</div><div><label class="f" for="up-per">Ciclo escolar</label>${sel('up-per',Object.entries(PER),'EJ27')}</div><div><label class="f" for="up-prof">Profesor que la imparte</label>${sel('up-prof',profs.map(x=>[x.id,x.n]),'')}</div><div><label class="f" for="up-fv">Plantilla usada en el archivo (simulación)</label>${sel('up-fv',Object.entries(FMT),'vig')}</div></div><button class="btn pri" data-act="subir">Subir programa</button></div>`}
+function fmtPanel(){const pr=PRGS().filter(x=>x.fs==='rev').sort((a,b)=>a.fsub-b.fsub);const rj=PRGS().filter(x=>x.fs==='rech').length;
+ return`<div class="panel"><h2>Revisión de formato (${pr.length} pendientes)</h2><p class="m">Revise solo que el programa use la plantilla vigente y esté completo. El contenido académico corresponde a los profesores. ${rj?`${rj} programa(s) rechazado(s) esperan la corrección del Coordinador de Posgrado.`:''}</p>${pr.length?`<table class="stack"><thead><tr><th>Materia</th><th>Posgrado</th><th>Ciclo</th><th>Profesor</th><th>Subido por</th><th class="num">En revisión</th><th></th></tr></thead><tbody>${pr.map(x=>`<tr><td><b>${esc(x.k)}</b> ${esc(M(x.k).n)}${x.ver>1?` <span class="m">· v${x.ver}</span>`:''}</td><td>${esc(M(x.k).p)}</td><td class="nw">${esc(PER[x.per])}</td><td>${esc(U(x.prof).n)}</td><td>${esc(U(x.fu).n)}</td><td class="num"><span class="sla${bh(x.fsub,now())>=S.cfg.rec?' rec':''}">${Math.floor(bh(x.fsub,now()))} h háb.</span></td><td><button class="btn sm pri" data-act="revfmt" data-id="${esc(prgKey(x))}">Revisar formato</button></td></tr>`).join('')}</tbody></table>`:'<p class="info">No hay programas pendientes de revisión de formato.</p>'}</div>`}
+function revDoc(key){const x=prgBy(key);
+ return`<h2>Revisión de formato · ${esc(x.k)} v${x.ver}</h2><p class="m">Subido por ${esc(U(x.fu).n)} el ${esc(fmt(x.fsub))} · Plantilla declarada en el archivo: <b class="ft ${x.fv==='vig'?'':'rech'}">${esc(FMT[x.fv])}</b>.</p><div id="fmterr"></div>
+ <fieldset style="border:0;padding:0;margin:0"><legend class="f">Lista de verificación de formato (no de contenido)</legend>${FCHK.map((t,i)=>`<label class="chk"><input type="checkbox" class="fchk" id="fchk-${i}"> <span>${esc(t)}</span></label>`).join('')}</fieldset>
+ <label class="f" for="fobs">Observaciones (obligatorias para rechazar)</label><textarea id="fobs"></textarea>
+ <div class="row" style="margin:10px 0 18px"><button class="btn pri" data-act="fmtok" data-id="${esc(key)}">Aprobar formato</button><button class="btn mag" data-act="fmtno" data-id="${esc(key)}">Rechazar y pedir corrección</button></div>${progDoc(key)}`}
+function corrDoc(key){const x=prgBy(key);return`<h2>Subir corrección · ${esc(x.k)}</h2><p>Motivo del rechazo del DAP: <b>${esc(x.fobs)}</b></p><p class="m">Simulado: aquí se adjunta el archivo corregido. Se guarda como versión ${x.ver+1} y el DAP recibe aviso para revisarla.</p><label class="f" for="corr-fv">Plantilla usada en el archivo (simulación)</label>${sel('corr-fv',Object.entries(FMT),'vig')}<div class="row" style="margin-top:10px"><button class="btn pri" data-act="corrsub" data-id="${esc(key)}">Subir versión corregida</button></div>`}
 function progDoc(key){const[k,per,prof]=key.split('|');const m=M(k),x=prgOf(k,per,prof);const tot=m.u.reduce((a,b)=>a+b[1],0);
  const r=(a,b,c,d)=>`<tr><th>${a}</th><td${c==null?' colspan="3"':''}>${esc(b)}</td>${c!=null?`<th>${c}</th><td>${esc(d)}</td>`:''}</tr>`;
  return`<div class="doc"><p class="m">Programa de materia o seminario de posgrado · modalidad presencial o mixta</p><h2>${esc(m.n)}</h2><div class="scroll"><table class="ph"><tbody>
@@ -481,7 +519,7 @@ function vAuditoria(u){if(!['CI','DAP'].includes(u.r))return`<h1>Sin acceso</h1>
  <p class="m">${ev.length} registros</p><div class="scroll"><table><thead><tr><th class="num">id</th><th>fecha_hora_utc</th><th>usuario_id</th><th>rol</th><th>accion</th><th>folio</th><th>estado_anterior</th><th>estado_nuevo</th><th>comentarios</th><th>ip_origen</th><th>sello</th></tr></thead><tbody>${ev.slice(0,300).map(a=>`<tr><td class="num">${a.id}</td><td class="nw">${esc(a.fecha_hora_utc.slice(0,16).replace('T',' '))}</td><td title="${esc(U(a.usuario_id).n)}" class="nw">${esc(a.usuario_id)}</td><td class="nw">${esc(a.rol)}</td><td>${esc(a.accion)}</td><td class="nw">${esc(a.folio)}</td><td>${esc(a.estado_anterior)}</td><td>${esc(a.estado_nuevo)}</td><td>${esc(a.comentarios)}</td><td class="nw">${esc(a.ip_origen)}</td><td class="nw"><code>${esc(a.h.slice(0,8))}</code></td></tr>`).join('')}</tbody></table></div>`}
 function vAvisos(u){const l=S.notifs.filter(n=>n.para===u.id).sort((a,b)=>b.t-a.t);
  return`<div class="head"><div><h1>Avisos de ${esc(u.n)}</h1><p class="sub">Correos que el sistema enviaría (simulados en el prototipo).</p></div></div>${l.length?`<ul class="tl">${l.map(n=>`<li class="${n.asunto.startsWith('Escal')?'rej':n.asunto.startsWith('Record')?'sys':''}"><b>${n.leida?'':'● '}${esc(n.asunto)}</b><div class="m">${esc(fmt(n.t))}</div><div>${esc(n.cuerpo)}</div>${n.carga?`<a href="#carga-${esc(n.carga)}">Abrir carga</a>`:''}</li>`).join('')}</ul>`:'<p class="info">Sin avisos.</p>'}`}
-function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.4: incorpora tus respuestas, los 4 programas de ejemplo y el formato DO-PL-FO-04.</p></div></div>
+function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas abiertas</h1><p class="sub">Versión 2.5: agrega la revisión de formato de programas por el DAP (RF-10).</p></div></div>
  <div class="grid"><div><div class="panel"><h2>Confirmado por ti</h2><ul class="plain">
  <li>El Coordinador de Posgrado captura la carga eligiendo programas del repositorio (corrige RF-01 y RF-03, que decían Jefe de Departamento).</li>
  <li>El Coordinador de Posgrado y el Coordinador de Academia son figuras diferentes. El de Posgrado sube los programas.</li>
@@ -496,7 +534,8 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Cada profesor da visto bueno solo a su materia; la carga avanza cuando todos lo otorgan.</li>
   <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
  <li>Un programa corresponde a un profesor y a un solo ciclo.</li>
- <li>Horas hábiles: lunes a viernes.</li></ul></div>
+ <li>Horas hábiles: lunes a viernes.</li>
+ <li>El DAP revisa que cada programa subido use el formato vigente; no revisa el contenido académico.</li></ul></div>
  <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
  <li>Hay un Coordinador de Posgrado por posgrado. La academia de cada materia sale del área académica de su programa.</li>
  <li>Fecha límite = inicio de clases de posgrado menos 21 días naturales, recorrida al último día hábil. Para enero–junio 2027 (inicio 11 de enero) queda en el 15 de diciembre de 2026, por las vacaciones y los feriados del 16 al 18 de diciembre.</li>
@@ -508,6 +547,9 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Los jefes aprueban en paralelo; si uno rechaza, se borran los vistos buenos de los jefes.</li>
  <li>Secretario de Investigación y Decano actúan por centro académico; DAP es único.</li>
  <li>La regla del 60 % PTC, la falta de programa y el convenio de externos generan alertas, no bloquean el envío.</li>
+ <li>Revisión de formato (RF-10): la carga puede enviarse con programas en revisión, para no perder tiempo con el plazo de 21 días. Un programa con formato rechazado sí impide el envío. El DAP no puede dar el visto bueno final de la carga hasta que todos sus programas tengan el formato aprobado.</li>
+ <li>Si el DAP rechaza un formato, el Coordinador de Posgrado sube una versión corregida (v2, v3…) que vuelve a revisión; las versiones anteriores quedan en la bitácora.</li>
+ <li>El DAP marca una lista de verificación de formato (plantilla vigente, encabezado, secciones, datos) y debe escribir observaciones para rechazar.</li>
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
@@ -515,7 +557,9 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>¿Hasta qué año se migra el historial de cargas anteriores?</li>
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
- <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li></ul>
+ <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li>
+ <li>¿La carga puede enviarse mientras el DAP revisa el formato de sus programas, o debe esperar a que todos estén aprobados?</li>
+ <li>¿Cuál es la clave y versión del formato vigente de programa, y qué puntos revisa el DAP?</li></ul>
  <div class="row"><button class="btn mag" data-act="reset">Restablecer datos de ejemplo</button><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button></div></div></div>`}
 
 /* ---------- panel de avance del DAP y generaciones ---------- */
@@ -601,7 +645,12 @@ const ACT={
  delrow:i=>{readForm();D.mat.splice(+i,1);render()},
  precarga:()=>{readForm();fillSem();render()},
  guardar:()=>persist(false),guardarEnviar:()=>persist(true),
- subir:()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value;if(prgOf(k,per,prof))return toast('Ese programa ya existe en el repositorio.');S.prgs.push({k,per,prof,act:new Date(now()).toLocaleDateString('es-MX',{month:'long',year:'numeric'})});log(null,S.cur,'Carga de programa al repositorio',null,null,`${k} · ${PER[per]} · ${U(prof).n}`,now());save();render();toast(`Programa ${k} agregado al repositorio.`)},
+ subir:()=>{const k=$('#up-k').value,per=$('#up-per').value,prof=$('#up-prof').value,fv=$('#up-fv').value;const e=subirPrg(k,per,prof,fv,S.cur,now());if(e.length)return toast(e[0]);save();render();toast(`Programa ${k} subido. Se avisó al DAP para revisar el formato.`)},
+ revfmt:k=>modal(revDoc(k)),
+ corr:k=>modal(corrDoc(k)),
+ corrsub:k=>{const x=prgBy(k);const e=subirPrg(x.k,x.per,x.prof,$('#corr-fv').value,S.cur,now());if(e.length)return toast(e[0]);close();save();render();toast(`Versión ${x.ver} de ${x.k} subida. Se avisó al DAP.`)},
+ fmtok:k=>{const all=[...document.querySelectorAll('.fchk')].every(c=>c.checked);if(!all){$('#fmterr').innerHTML='<div class="err">Marque todos los puntos de la lista para aprobar el formato, o rechácelo con observaciones.</div>';return}const e=revFmt(prgBy(k),S.cur,true,$('#fobs').value,now());if(e.length){$('#fmterr').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}close();save();render();toast('Formato aprobado. Se avisó al Coordinador de Posgrado.')},
+ fmtno:k=>{const e=revFmt(prgBy(k),S.cur,false,$('#fobs').value,now());if(e.length){$('#fmterr').innerHTML=`<div class="err">${esc(e[0])}</div>`;return}close();save();render();toast('Formato rechazado. Se avisó al Coordinador de Posgrado.')},
  alterar:()=>{const r=S.audit[Math.floor(S.audit.length*0.6)];r.comentarios=(r.comentarios||'')+' [modificado]';save();render();toast(`Se alteró el registro #${r.id}. La verificación lo detecta.`)},
  reset:()=>{seed();D=null;location.hash='';render();toast('Datos de ejemplo restablecidos.')},
  reloj:()=>{S.off+=24;sla();save();render();toast('Reloj simulado adelantado 24 h. Se evaluaron los recordatorios.')}};
@@ -617,7 +666,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f&&t.tagName
 $('#who').addEventListener('change',e=>{S.cur=e.target.value;D=null;save();location.hash=home(U(S.cur));render()});
 window.addEventListener('hashchange',()=>{close();render();window.scrollTo(0,0)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==7)seed();else{sla();save()}
+if(!S||S.v!==8)seed();else{sla();save()}
 $('#who').innerHTML=Object.keys(ROL).filter(r=>r!=='SYS').map(r=>`<optgroup label="${ROL[r]}">${USERS.filter(u=>u.r===r).map(u=>{const x=u.r==='ACAD'?ACADS[u.ac].n:u.r==='POSG'?u.p:u.d||u.c||(u.ext?'Externo':'');return`<option value="${u.id}"${u.id===S.cur?' selected':''}>${esc(u.n)}${x?' · '+esc(x):''}</option>`}).join('')}</optgroup>`).join('');
 render();
 }

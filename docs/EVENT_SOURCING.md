@@ -50,7 +50,10 @@ Lo que el prototipo **sí** tiene de event sourcing:
 | `CargaAprobada` | DAP | observaciones |
 | `CargaDevuelta` | Cualquier aprobador en turno | de, a, motivo (RN-04) |
 | `RecordatorioEnviado` / `CargaEscalada` | Sistema (RF-07) | horas hábiles sin acción, destinatarios |
-| `ProgramaSubido` | Coord. de Posgrado | materia, ciclo, profesor, archivo |
+| `ProgramaSubido` | Coord. de Posgrado | materia, ciclo, profesor, archivo, versión 1 (queda en revisión de formato) |
+| `ProgramaCorregido` | Coord. de Posgrado | nueva versión del archivo tras un rechazo |
+| `FormatoProgramaAprobado` | DAP (RF-10) | versión, lista de verificación marcada |
+| `FormatoProgramaRechazado` | DAP (RF-10) | versión, observaciones obligatorias |
 | `ProgramaDescargado` / `ExportacionRealizada` | Cualquier rol | qué y en qué formato |
 
 Los nombres van en pasado y en lenguaje del proceso, no de la base de datos: `CargaDevuelta`, no `UpdateEstado`.
@@ -86,6 +89,7 @@ Ese último caso es justo para lo que sirve el sello: los permisos protegen cont
 | `proy_cargas` | Estado actual de cada carga (bandejas, panel DAP, RF-07) | Sí |
 | `proy_carga_materias` | Materias, profesor, departamento y academia de cada carga | Sí |
 | `proy_vistos_buenos` | Aprobaciones paralelas vigentes (profesores, academias, jefes) | Sí |
+| `proy_programas` | Repositorio: versión vigente y estado de formato de cada programa (RF-10) | Sí |
 | `proy_checkpoint` | Último evento aplicado por cada proyección | Sí |
 | `instantaneas` | Estado de una carga en cierta versión, para no reproducir todo | Sí (opcional) |
 

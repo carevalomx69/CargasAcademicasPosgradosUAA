@@ -130,6 +130,19 @@ CREATE TABLE proy_vistos_buenos (                 -- aprobaciones paralelas vige
     PRIMARY KEY (carga_id, etapa, clave)
 );
 -- Hasta qué evento llegó cada proyección (para reanudar o reconstruir).
+CREATE TABLE proy_programas (                     -- repositorio (RN-06, RF-10)
+    programa_id      uuid PRIMARY KEY,             -- = agregado_id de tipo 'programa'
+    clave_materia    text NOT NULL,
+    ciclo            text NOT NULL,
+    profesor_id      text NOT NULL,
+    version          smallint NOT NULL,            -- sube con cada ProgramaCorregido
+    archivo_url      text NOT NULL,
+    estado_formato   text NOT NULL CHECK (estado_formato IN ('en_revision','aprobado','rechazado')),
+    observaciones    text,
+    revisado_por     text,
+    revisado_en      timestamptz,
+    UNIQUE (clave_materia, ciclo, profesor_id)
+);
 CREATE TABLE proy_checkpoint (
     proyeccion       text PRIMARY KEY,
     ultima_secuencia bigint NOT NULL DEFAULT 0
@@ -153,6 +166,6 @@ END $$;
 REVOKE ALL ON ALL TABLES IN SCHEMA cargas FROM PUBLIC;
 GRANT USAGE ON SCHEMA cargas TO app_cargas, auditor;
 GRANT SELECT, INSERT ON eventos TO app_cargas;
-GRANT SELECT, INSERT, UPDATE, DELETE ON proy_cargas, proy_carga_materias, proy_vistos_buenos, proy_checkpoint, instantaneas TO app_cargas;
+GRANT SELECT, INSERT, UPDATE, DELETE ON proy_cargas, proy_carga_materias, proy_vistos_buenos, proy_programas, proy_checkpoint, instantaneas TO app_cargas;
 GRANT SELECT ON ALL TABLES IN SCHEMA cargas TO auditor;
 GRANT EXECUTE ON FUNCTION verificar_cadena() TO auditor;
