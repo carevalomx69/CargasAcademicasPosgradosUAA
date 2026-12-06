@@ -31,3 +31,7 @@ Cada acción genera un registro con `usuario_id`, `rol`, `accion`, `estado_anter
 - Los datos viven en el `localStorage` del navegador: cualquiera puede borrarlos. La inmutabilidad real depende de las capas 1 a 4 en el servidor.
 - El sello usa una función hash rápida de JavaScript, no SHA-256.
 - La IP es simulada y no hay inicio de sesión.
+
+## Siguiente paso: event sourcing
+
+La propuesta para producción que combina el sello encadenado con un almacén de eventos está en [EVENT_SOURCING.md](EVENT_SOURCING.md), con el borrador de tablas en [db/](db/).

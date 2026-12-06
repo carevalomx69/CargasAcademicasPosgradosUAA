@@ -51,6 +51,8 @@ La vista **Supuestos y preguntas** lista lo confirmado, lo supuesto y lo que fal
 app/index.html       prototipo completo
 docs/SRS.md          especificación de requerimientos (v1.4)
 docs/AUDITORIA.md    estrategia de auditoría (RNF-01)
+docs/EVENT_SOURCING.md propuesta de event sourcing + sello encadenado
+docs/db/             borrador SQL (PostgreSQL 16) del almacén de eventos
 Dockerfile           imagen nginx que sirve app/
 nginx.conf           configuración del servidor
 docker-compose.yml   arranque local en el puerto 8080
