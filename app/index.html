@@ -311,9 +311,9 @@ function notify(ids,asunto,cuerpo,c,t){[...new Set(ids)].forEach(p=>S.notifs.pus
 const FMT0=[{cod:'DO-DR-FO-20',nom:'Programa de materia o seminario de posgrado',act:'00',em:'09/01/2025',vig:false,hasta:'14/04/2026'},{cod:'DO-DR-FO-20',nom:'Programa de materia o seminario de posgrado',act:'01',em:'14/04/2026',vig:true}];
 const fVig=()=>S.fmts.find(f=>f.vig);
 const pieOf=f=>f?{cod:f.cod,act:f.act,em:f.em}:null;
-const pieTxt=p=>p?`${p.cod} · Actualización ${p.act} · Emisión ${p.em}`:'sin pie de página reconocible';
+const pieTxt=p=>p?`${p.cod} · Actualización ${p.act} · Emisión ${p.em}`:'código de SGC ausente o no identificado';
 function clasPie(p){if(!p)return'desc';const v=fVig();if(p.cod===v.cod&&p.act===v.act)return'vig';return S.fmts.some(f=>f.cod===p.cod&&f.act===p.act)?'obs':'desc'}
-const PIEL={vig:'Formato vigente',obs:'Formato obsoleto',desc:'Formato no identificado'};
+const PIEL={vig:'Formato vigente',obs:'Formato obsoleto',desc:'Código de SGC ausente'};
 const pieTag=x=>`<span class="ft ${x.pcl==='vig'?'':x.pcl==='obs'?'rech':'rev'}">${PIEL[x.pcl]}</span>`;
 /* Lee el pie de página de un programa en PDF dentro del navegador, sin enviar el archivo a ningún lado.
    Extrae el texto del PDF (streams Flate, fuentes con ToUnicode, object streams) y busca Código, Actualización y Emisión. */
@@ -353,8 +353,8 @@ const esPDF=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
 async function leerPie(file){try{const z=(await pdfTexto(await file.arrayBuffer())).replace(/\s+/g,''),cod=z.match(/C(?:ó|o)digo:([A-Z]{2}-[A-Z]{2}-[A-Z]{2}-\d+)/i),act=z.match(/Actualizaci(?:ó|o)n:(\d+)/i),em=z.match(/Emisi(?:ó|o)n:(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
  if(!cod||!act)return null;return{cod:cod[1].toUpperCase(),act:act[1].padStart(2,'0'),em:em?em[1].padStart(2,'0')+'/'+em[2].padStart(2,'0')+'/'+em[3]:'—'}}catch(_){return null}}
 const simPie=v=>v==='none'?null:pieOf(S.fmts[+v]);
-const simOpts=()=>[...S.fmts.map((f,i)=>[i,`${f.cod} act. ${f.act}${f.vig?' (vigente)':' (anterior)'}`]).reverse(),['none','PDF sin pie de página reconocible (p. ej. escaneado)']];
-const detTxt=p=>{const c=clasPie(p);return`<span class="ft ${c==='vig'?'':c==='obs'?'rech':'rev'}">${PIEL[c]}</span> · ${esc(pieTxt(p))}${c==='obs'?`. No se podrá subir: el vigente es ${esc(pieTxt(pieOf(fVig())))}.`:c==='desc'?'. No es un rechazo: el sistema no pudo leer el pie de página de este PDF, así que se aceptará y el DAP lo verificará a mano.':'.'}`};
+const simOpts=()=>[...S.fmts.map((f,i)=>[i,`${f.cod} act. ${f.act}${f.vig?' (vigente)':' (anterior)'}`]).reverse(),['none','PDF sin código de SGC en el pie de página']];
+const detTxt=p=>{const c=clasPie(p);return`<span class="ft ${c==='vig'?'':'rech'}">${c==='desc'?'Código de SGC ausente o no identificado':PIEL[c]}</span>${c==='desc'?'':' · '+esc(pieTxt(p))}${c==='obs'?`. No se podrá subir: el vigente es ${esc(pieTxt(pieOf(fVig())))}.`:c==='desc'?`. No se podrá subir: el pie de página debe traer el código del formato vigente (${esc(pieTxt(pieOf(fVig())))}).`:'.'}`};
 const NOPDF='Solo se aceptan programas en PDF. El Word es el archivo fuente del coordinador; exporte el programa a PDF y súbalo.';
 async function leerArchivo(fid,sid){const f=$('#'+fid).files[0];if(f&&!esPDF(f))return{bad:1};return f?{pie:await leerPie(f),arch:f.name}:{pie:simPie($('#'+sid).value),arch:'(sin archivo: pie simulado)'}}
 const FCHK=['El pie de página trae el código y la actualización vigentes (el sistema lo detecta; confírmelo a la vista).','Encabezado completo: centro, departamento, plan, clave, semestre, horas HT-HP y créditos, área y eje.','Tiene todas las secciones de la plantilla: objetivo, unidades con horas, evaluación y bibliografía.','Clave, ciclo y profesor coinciden con lo registrado en el repositorio.'];
@@ -364,7 +364,8 @@ const dapIds=()=>USERS.filter(u=>u.r==='DAP').map(u=>u.id);
 const prgKey=x=>x.k+'|'+x.per+'|'+x.prof;
 const prgBy=key=>{const[k,per,prof]=key.split('|');return prgOf(k,per,prof)};
 function subirPrg(k,per,prof,pie,arch,uid,t){let x=prgOf(k,per,prof);const nuevo=!x;if(x&&x.fs!=='rech')return['Ese programa ya existe en el repositorio.'];
- const pcl=clasPie(pie);if(pcl==='obs'){log(null,uid,'Subida de programa rechazada automáticamente (formato obsoleto)',null,null,`${k} · ${PER[per]} · ${U(prof).n} · ${arch} · ${pieTxt(pie)}`,t);return[`El archivo usa ${pieTxt(pie)}, que ya no está vigente. El formato vigente es ${pieTxt(pieOf(fVig()))}. Pase el programa al formato vigente y vuelva a subirlo.`]}
+ const pcl=clasPie(pie);if(pcl==='desc'){log(null,uid,'Subida de programa rechazada automáticamente (código de SGC ausente)',null,null,`${k} · ${PER[per]} · ${U(prof).n} · ${arch}`,t);return[`Código de SGC ausente o no identificado en el pie de página de ${arch}. El programa debe usar el formato vigente ${pieTxt(pieOf(fVig()))}, que trae el código en el pie de página. Si el PDF es escaneado, expórtelo desde el archivo fuente.`]}
+ if(pcl==='obs'){log(null,uid,'Subida de programa rechazada automáticamente (formato obsoleto)',null,null,`${k} · ${PER[per]} · ${U(prof).n} · ${arch} · ${pieTxt(pie)}`,t);return[`El archivo usa ${pieTxt(pie)}, que ya no está vigente. El formato vigente es ${pieTxt(pieOf(fVig()))}. Pase el programa al formato vigente y vuelva a subirlo.`]}
  if(!x){x={k,per,prof,ver:0};S.prgs.push(x)}
  Object.assign(x,{ver:(x.ver||0)+1,pie,pcl,arch,fs:'rev',fobs:'',fu:uid,fsub:t,frv:null,act:new Date(t).toLocaleDateString('es-MX',{month:'long',year:'numeric'})});
  log(null,uid,nuevo?'Carga de programa al repositorio':'Corrección de programa (nueva versión)',null,null,`${k} · ${PER[per]} · ${U(prof).n} · v${x.ver} · ${arch} · ${pieTxt(pie)}`,t);
@@ -447,7 +448,7 @@ function seed(){S={v:10,seq:100,off:0,cur:'dap1',cfg:{rec:48,esc:72,riesgo:10},r
  const P1=pieOf(FMT0[1]),P0=pieOf(FMT0[0]);
  let x=px('MITC-104','EJ27','p3');x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'Falta la sección de evaluación con los porcentajes y la bibliografía complementaria de la plantilla.',agoBH(30));subirPrg('MITC-104','EJ27','p3',P1,'METODOLOGIA_DE_PROYECTOS_DE_CIENCIA_DE_DATOS_Y_ANALITICA.pdf','c1',agoBH(6));
  subirPrg('MIQ-303','EJ27','p10',P0,'MIQ-303 Bioprocesos.pdf','c3',agoBH(22));subirPrg('MIQ-303','EJ27','p10',P1,'MIQ-303 Bioprocesos (formato 2026).pdf','c3',agoBH(20));
- subirPrg('MCC-403','EJ27','x1',null,'MCC-403 Computación Cuántica (escaneado).pdf','c2',agoBH(26));
+ subirPrg('MCC-403','EJ27','x1',null,'MCC-403 Computación Cuántica.pdf','c2',agoBH(28));subirPrg('MCC-403','EJ27','x1',P1,'MCC-403 Computación Cuántica (DO-DR-FO-20).pdf','c2',agoBH(26));
  x=px('MITC-203','AD27','p4');x.fs='rev';x.frv=null;revFmt(x,'dap1',false,'El encabezado no tiene créditos ni horas HT-HP.',agoBH(12));
  sla();save()}
 
@@ -607,7 +608,7 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>La regla del 60 % PTC, la falta de programa y el convenio de externos generan alertas, no bloquean el envío.</li>
  <li>Si el DAP rechaza un formato, el Coordinador de Posgrado sube una versión corregida (v2, v3…) que vuelve a revisión; las versiones anteriores quedan en la bitácora.</li>
  <li>El DAP marca una lista de verificación de formato (pie de página, encabezado, secciones, datos) y debe escribir observaciones para rechazar.</li>
- <li>El sistema lee el pie de página del PDF al subirlo. Si trae una actualización anterior, no lo acepta. Si no lo reconoce (por ejemplo, un PDF escaneado), lo acepta y el DAP lo verifica a mano.</li>
+ <li>El sistema lee el pie de página del PDF al subirlo. Si trae una actualización anterior, no lo acepta. Si no trae el código de SGC (formato sin códigos, PDF escaneado), tampoco lo acepta: «código de SGC ausente o no identificado».</li>
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
  <li>Correo, PDF, archivos y descargas están simulados. Los datos viven solo en este navegador.</li></ul></div></div>
  <div class="panel"><h2>Preguntas para afinar</h2><ul class="plain">
