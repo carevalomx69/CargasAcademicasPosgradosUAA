@@ -340,12 +340,12 @@ const canEdit=(u,c)=>c.e===0&&u.r==='POSG'&&u.p===c.p;
 function visible(u,c){switch(u.r){case 'JEFE':return c.e>=1&&deptsOf(c).includes(u.d);case 'POSG':return c.p===u.p;case 'ACAD':return c.e>=1&&acadsOf(c).includes(u.ac);case 'PROF':return c.e>=1&&profsOf(c).includes(u.id);case 'SEC':case 'DEC':return u.c===cenOf(c);case 'CE':return c.e===OK;default:return true}}
 function validar(x,send){const e=[];if(!x.per)e.push('Seleccione el ciclo escolar.');if(!x.p)e.push('Seleccione el posgrado.');if(!x.g)e.push('Seleccione la generación.');else if(S.cargas.some(o=>o.p===x.p&&o.per===x.per&&o.g===x.g&&o.id!==x.id))e.push('Ya existe una carga de esta generación para este ciclo.');
  if(send&&!x.mat.length)e.push('La propuesta debe tener al menos una materia asignada (RF-03).');
- x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`);const pr=send&&m.k&&m.p&&prgOf(m.k,x.per,m.p);if(pr&&pr.fs==='rech')e.push(`${r}: el DAP rechazó el formato del programa ${m.k}. Suba la versión corregida antes de enviar (RF-10).`)});
+ x.mat.forEach((m,i)=>{const r=`Materia ${i+1}`;if(send&&(!m.k||!m.p))e.push(`${r}: seleccione un programa del repositorio (materia y profesor).`);if(send&&!(+m.n>0))e.push(`${r}: indique el número de alumnos.`);if(m.k&&M(m.k).p!==x.p)e.push(`${r}: la materia no pertenece al plan del posgrado.`);const pr=send&&m.k&&m.p&&prgOf(m.k,x.per,m.p);if(pr&&pr.fs==='rech')e.push(`${r}: el DAP rechazó el formato del programa ${m.k}. Suba la versión corregida antes de enviar (RF-10).`);if(pr&&pr.fs==='rev')e.push(`${r}: el programa ${m.k} sigue en revisión de formato por el DAP. La carga se envía cuando todos los formatos estén aprobados (RN-10).`)});
  const ks=x.mat.map(m=>m.k).filter(Boolean);if(new Set(ks).size!==ks.length)e.push('Hay materias repetidas.');
  if(send&&x.mat.length!==4&&!x.just.trim())e.push('RN-01: la carga estándar es de 4 materias. Capture la justificación de la excepción.');return e}
 function avisos(x){const w=[];if(x.hist)return w;const rows=x.mat.filter(m=>m.k&&m.p);if(!rows.length)return w;
  const pct=Math.round(rows.filter(m=>isPTC(m.p)).length/rows.length*100);if(pct<60)w.push(`Solo ${pct} % de los cursos los imparten PTC; el formato pide al menos 60 %.`);
- rows.filter(m=>{const p=prgOf(m.k,x.per,m.p);return p&&p.fs==='rev'}).forEach(m=>w.push(`${m.k}: el programa está en revisión de formato por el DAP; el visto bueno final de la carga requiere el formato aprobado.`));
+ rows.filter(m=>{const p=prgOf(m.k,x.per,m.p);return p&&p.fs==='rev'}).forEach(m=>w.push(`${m.k}: el programa está en revisión de formato por el DAP; podrá enviar la carga cuando el DAP lo apruebe.`));
  rows.filter(m=>!prgOf(m.k,x.per,m.p)).forEach(m=>w.push(`${m.k}: no hay programa de ${U(m.p).n} para ${PER[x.per]} en el repositorio.`));
  rows.filter(m=>U(m.p).cat==='Externo').forEach(m=>w.push(`${U(m.p).n} es profesor externo: DAP debe verificar el convenio y la carta de aceptación.`));
  rows.filter(m=>m.d&&m.d!==M(m.k).d).forEach(m=>w.push(`${m.k} es interdepartamental: la materia es de ${DEP[M(m.k).d].n} según el plan y la aprueba el jefe de ${DEP[m.d].n}, departamento del profesor.`));return w}
@@ -535,7 +535,8 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
   <li>Cada jefe aprueba que su profesor imparta la materia asignada; puede haber varios jefes en una carga.</li>
  <li>Un programa corresponde a un profesor y a un solo ciclo.</li>
  <li>Horas hábiles: lunes a viernes.</li>
- <li>El DAP revisa que cada programa subido use el formato vigente; no revisa el contenido académico.</li></ul></div>
+ <li>El DAP revisa que cada programa subido use el formato vigente; no revisa el contenido académico.</li>
+ <li>La carga se envía solo cuando todos sus programas tienen el formato aprobado por el DAP. El visto bueno final del DAP vuelve a verificarlo.</li></ul></div>
  <div class="panel"><h2>Supuestos que sigo usando</h2><ul class="plain">
  <li>Hay un Coordinador de Posgrado por posgrado. La academia de cada materia sale del área académica de su programa.</li>
  <li>Fecha límite = inicio de clases de posgrado menos 21 días naturales, recorrida al último día hábil. Para enero–junio 2027 (inicio 11 de enero) queda en el 15 de diciembre de 2026, por las vacaciones y los feriados del 16 al 18 de diciembre.</li>
@@ -547,7 +548,6 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>Los jefes aprueban en paralelo; si uno rechaza, se borran los vistos buenos de los jefes.</li>
  <li>Secretario de Investigación y Decano actúan por centro académico; DAP es único.</li>
  <li>La regla del 60 % PTC, la falta de programa y el convenio de externos generan alertas, no bloquean el envío.</li>
- <li>Revisión de formato (RF-10): la carga puede enviarse con programas en revisión, para no perder tiempo con el plazo de 21 días. Un programa con formato rechazado sí impide el envío. El DAP no puede dar el visto bueno final de la carga hasta que todos sus programas tengan el formato aprobado.</li>
  <li>Si el DAP rechaza un formato, el Coordinador de Posgrado sube una versión corregida (v2, v3…) que vuelve a revisión; las versiones anteriores quedan en la bitácora.</li>
  <li>El DAP marca una lista de verificación de formato (plantilla vigente, encabezado, secciones, datos) y debe escribir observaciones para rechazar.</li>
  <li>Una carga por posgrado, ciclo, semestre y generación, con un profesor por materia.</li>
@@ -558,7 +558,6 @@ function vSupuestos(){return`<div class="head"><div><h1>Supuestos y preguntas ab
  <li>¿Las materias modulares con varios profesores entran al piloto?</li>
  <li>¿La regla del 60 % PTC o la falta de programa deben impedir el envío?</li>
  <li>¿El listado de alumnos (ID, nombre, correo) se anexa en el sistema?</li>
- <li>¿La carga puede enviarse mientras el DAP revisa el formato de sus programas, o debe esperar a que todos estén aprobados?</li>
  <li>¿Cuál es la clave y versión del formato vigente de programa, y qué puntos revisa el DAP?</li></ul>
  <div class="row"><button class="btn mag" data-act="reset">Restablecer datos de ejemplo</button><button class="btn sm" data-act="reloj">Simular +24 h de reloj</button></div></div></div>`}
 
